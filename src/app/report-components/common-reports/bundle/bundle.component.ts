@@ -1,324 +1,664 @@
-import {
-  ChangeDetectionStrategy,
-  Component,
-  computed,
-  effect,
-  inject,
-  signal,
-} from '@angular/core';
-import { ColDef, ColGroupDef, GridApi, GridReadyEvent } from 'ag-grid-community';
-import { AgGridAngular } from 'ag-grid-angular';
-import { ApiService } from '@app/core/service/api.service';
-import { Gblfunction, TAB_ID } from '@app/core/service/gblfunction.service';
-import { FilterBar } from '@app/shared/filter-bar/filter-bar';
-import { Dictionary } from '@app/core/service/dictionary.service';
+// import {
+//   Component,
+//   HostListener,
+//   TemplateRef,
+//   ViewChild,
+//   ElementRef,
+// } from "@angular/core";
+// import { Router } from "@angular/router";
 
-@Component({
-  selector: 'app-bundle',
-  standalone: true,
-  imports: [AgGridAngular, FilterBar],
-  templateUrl: './bundle.html',
-  styleUrl: './bundle.css',
-  changeDetection: ChangeDetectionStrategy.OnPush,
-})
-export class Bundle {
-  public api = inject(ApiService);
-  public gbl = inject(Gblfunction);
-  private readonly tabId = inject(TAB_ID, { optional: true }) ?? this.gbl.currenttab()?.Id;
-  public tabState = computed(() => this.gbl.getTabState(this.tabId));
-  public dict = inject(Dictionary);
+// import {
+//   ColDef,
+//   GridReadyEvent,
+//   GetContextMenuItemsParams,
+//   MenuItemDef,
+//   GridOptions,
+//   PostSortRowsParams,
+// } from "ag-grid-enterprise"; // Column Definitions Interface
 
-  public gridApi = signal<GridApi | null>(null);
-  public rowData = signal<any[]>([]);
-  public searchText = computed(() => this.tabState().searchText);
-  public rowCount = computed(() => this.rowData().length);
+// import { ColGroupDef, GridApi, SideBarDef } from "ag-grid-enterprise";
 
-  public software = computed(() => this.gbl.currenttab()?.software);
-  public server = computed(() => this.gbl.currenttab()?.server);
-  public feature = computed(() => this.gbl.currenttab()?.feature);
+// import { ApiService } from "src/app/api/api.service";
+// import { gblFunctions } from "../../gblfunction";
+// import { TabactionService } from "src/app/api/tabaction.service";
+// import { TabService } from "../../tab.service";
+// import { dictionary_ag } from "../../dictionary-ag";
 
-  public bundle = computed(() => {
-    const parts = [
-      'Bundle',
-      this.software(),
-      this.server(),
-      this.feature(),
-      `${this.gbl.statusStartDate()} To ${this.gbl.statusEndDate()}`,
-    ].filter(Boolean);
-    return parts.join(', ');
-  });
+// @Component({
+//   selector: "app-bundle",
+//   templateUrl: "./bundle.component.html",
+//   styleUrls: ["./bundle.component.css"],
+// })
+// export class BundleComponent {
+//   @ViewChild("dateTimeRange") dateTimeRangeTemplateRef: TemplateRef<any>;
+//   @ViewChild("hoursUsedSelector") hoursUsedTemplateRef: TemplateRef<any>;
+//   @ViewChild("utilz_hour_day") utilz_hour_day: TemplateRef<any>;
 
-  public orgsInputValue = signal('');
-  public empStatus = signal<'All' | 'Common' | 'Uncommon'>('All');
-  public loading = signal(false);
-  public totalSubmod = signal<string[]>([]);
-  public toolbarTitles = signal('');
-  public mainMod = signal<string[]>([]);
+//   @ViewChild("TemplateRange") TemplateRange: TemplateRef<any>;
+//   @ViewChild("TemplateMonthYear") TemplateMonthYear: TemplateRef<any>;
+//   @ViewChild("TemplateYear") TemplateYear: TemplateRef<any>;
+//   @ViewChild("TemplateFeature") TemplateFeature: TemplateRef<any>;
 
-  public readonly filterGroups = computed(() => [
-    {
-      options: [
-        { label: 'All', active: this.empStatus() === 'All', onClick: () => this.empStatus.set('All') },
-        { label: 'Common', active: this.empStatus() === 'Common', onClick: () => this.empStatus.set('Common') },
-        { label: 'Uncommon', active: this.empStatus() === 'Uncommon', onClick: () => this.empStatus.set('Uncommon') },
-      ],
-    },
-  ]);
+//   public screenHeight: any;
+//   public screenWidth: any;
+//   public reloadKey: string = "STOP";
+//   public asOn: string;
+//   public searchText: any = "";
+//   public gridApiLeft!: GridApi<any>;
+//   public overlayLoadingTemplate =
+//     '<div> <img alt="loading" src="../assets/icons/spinner.svg" style="width:100px;height:100px;"/> </div>';
 
-  constructor() {
-    effect(() => {
-      this.initProcess();
-    });
+//   public overlayNoRowsTemplate = "<span> </span>";
 
-    effect(() => {
-      const api = this.gridApi();
-      const search = this.searchText();
-      if (api && api.getGridOption('quickFilterText') !== search) {
-        api.setGridOption('quickFilterText', search);
-      }
-    });
-  }
+//   // ROW DECLARATION
+//   public rowData: any[] = [];
 
-  initProcess() {
-    const server = this.server();
-    const feature = this.feature();
-    if (!server || !feature) {
-      this.rowData.set([]);
-      this.colDefs.set([]);
-      return;
-    }
+//   // DEFAULT COLUMN DEFINITION
+//   public defaultColDef: ColDef = {
+//     filterParams: {
+//       refreshValuesOnOpen: true,
+//     },
+//     minWidth: 20,
+//     filter: "agSetColumnFilter",
+//     menuTabs: ["filterMenuTab"],
+//     headerClass: "ag-center-aligned-header",
+//     suppressMovable: true,
+//     lockPinned: true,
+//   };
 
-    this.loading.set(true);
-    const args = {
-      sql: `call esms_m.r_organization_bundle('${this.gbl.esc(server)}','${this.gbl.esc(feature)}')`,
-    };
+//   // SIDE BAR SETTINGS  ( RIGHT SIDE)
 
-    this.api.httpPost('post_view_call', args).subscribe({
-      next: (res: any) => {
-        const data = Array.isArray(res?.['message']) ? res['message'] : [];
-        this.processData(data, this.orgsInputValue());
-        this.loading.set(false);
-      },
-      error: (err) => {
-        this.gbl.handleHttpError('Bundle Load', err, false);
-        this.rowData.set([]);
-        this.colDefs.set([]);
-        this.loading.set(false);
-      },
-    });
-  }
+//   public sideBar: SideBarDef | string | string[] | boolean | null = {
+//     toolPanels: [
+//       {
+//         id: "columns",
+//         labelDefault: "Columns",
+//         labelKey: "columns",
+//         iconKey: "columns",
+//         toolPanel: "agColumnsToolPanel",
+//         toolPanelParams: {
+//           suppressRowGroups: true,
+//           suppressValues: true,
+//           suppressPivots: false,
+//           suppressPivotMode: true,
+//           suppressColumnFilter: false,
+//           suppressColumnSelectAll: false,
+//           suppressColumnExpandAll: false,
+//         },
+//         minWidth: 225,
+//         width: 225,
+//         maxWidth: 225,
+//       },
+//       {
+//         id: "filters",
+//         labelDefault: "Filters",
+//         labelKey: "filters",
+//         toolPanel: "agFiltersToolPanel",
+//         minWidth: 180,
+//         maxWidth: 400,
+//         width: 250,
+//       },
+//     ],
+//     position: "right",
+//   };
 
-  public refresh() {
-    this.orgsInputValue.set('');
-    this.initProcess();
-  }
+//   constructor(
+//     public api: ApiService,
+//     public gblFunctions: gblFunctions,
+//     public dictionary_ag: dictionary_ag,
+//     private Tabaction: TabactionService,
+//     public tabService: TabService,
+//     public router: Router,
+//     public elem: ElementRef,
+//   ) {}
 
-  public bundleInputChange(event: Event) {
-    const inputElement = event.target as HTMLInputElement;
-    this.orgsInputValue.set(inputElement.value.trim());
-    const data = this.rowData().length > 0 ? this.rowData() : [];
-    this.processData(data, this.orgsInputValue());
-  }
+//   public spResult = this.api.SPArgs_bundle.getValue();
+//   public orgsData = [];
+//   public orgsInputValue = "";
 
-  public processData(lcldata: any[], inputvalue: string) {
-    if (!lcldata || lcldata.length === 0) {
-      this.rowData.set([]);
-      this.colDefs.set([]);
-      this.totalSubmod.set([]);
-      this.mainMod.set([]);
-      this.toolbarTitles.set('');
-      return;
-    }
+//   ngOnInit() {
+//     this.screenHeight = window.innerHeight - 110 + "px";
+//     this.screenWidth = window.innerWidth - 40 + "px";
+//     this.Tabaction.SPINNER_STATE.next(false);
+//     this.orgsData = this.spResult.data;
+//     this.orgsInputValue = this.spResult.filterVal.trim();
 
-    const filterVal = inputvalue?.toUpperCase().split(',').map((item) => item.trim()).filter(Boolean);
+//     if (this.spResult.reportonstart == "Lic_Org_Bundle") {
+//       this.processData(this.orgsData, this.orgsInputValue);
+//     }
+//   }
 
-    let filteredData = lcldata;
-    if (filterVal.length > 0) {
-      filteredData = lcldata.filter((item) => {
-        const lclmainMod = String(item.lic_name ?? '').split('_')[0];
-        return filterVal.includes(lclmainMod.toUpperCase());
-      });
-    }
+//   bundleInputChange(event: KeyboardEvent) {
+//     const inputElement = event.target as HTMLInputElement;
+//     inputElement.blur();
+//     this.orgsInputValue = inputElement.value.trim();
 
-    const dbData = filteredData.map((element) => {
-      const licName = String(element.lic_name ?? '');
-      const idx = licName.indexOf('_');
-      const mainMdl = idx !== -1 ? licName.substring(0, idx) : licName;
-      const subMdl = idx !== -1 ? licName.substring(idx + 1) : '';
-      if (mainMdl !== subMdl) {
-        return { ...element, mainmod: mainMdl, submod: subMdl };
-      }
-      return element;
-    }).filter(Boolean);
+//     this.processData(this.orgsData, this.orgsInputValue);
+//   }
+//   public toolbarTitles = "";
+//   public totalSubmod = []; //ON FILTER TOTAL ROWS COUNT
 
-    const grouped: { [mainmod: string]: string[] } = {};
-    dbData.forEach((e) => {
-      if (e.mainmod && e.submod) {
-        if (!grouped[e.mainmod]) grouped[e.mainmod] = [];
-        grouped[e.mainmod].push(e.submod);
-      }
-    });
+//   processData(lcldata, inputvalue) {
+//     this.reloadKey = "START"; //THIS KEY SENDS DATA TO refresh COMPONENT
+//     this.Tabaction.SPINNER_STATE.next(true); // SHOW SPINNER
+//     let lclData = JSON.parse(JSON.stringify(lcldata));
 
-    Object.keys(grouped).forEach((k) => {
-      grouped[k] = [...new Set(grouped[k])];
-    });
+//     this.totalSubmod = [];
+//     this.mainMod = []; //coldef header
 
-    const groupedValues = Object.values(grouped);
-    const commonLic: string[] =
-      groupedValues.length > 0
-        ? groupedValues.reduce((a, b) => a.filter((x) => b.includes(x)))
-        : [];
+//     // INPUT FILTER
+//     let filterVal = inputvalue?.toUpperCase().split(",") ?? [];
+//     filterVal = filterVal.map((item) => item.trim());
 
-    const uncommonMap: { [mainmod: string]: string[] } = {};
-    Object.keys(grouped).forEach((mainmod) => {
-      uncommonMap[mainmod] = grouped[mainmod].filter((x) => !commonLic.includes(x));
-    });
+//     // 1️ FILTER BY FIRST PART OF LIC NAME
+//     let filteredData = lclData.filter((item) => {
+//       //FILTER BY THE INPUT VALUE
+//       const lclmainMod = item.lic_name.split("_")[0];
+//       return filterVal.includes(lclmainMod.toUpperCase());
+//     });
 
-    let finalData = dbData;
-    if (this.empStatus() === 'Common') {
-      finalData = dbData.filter((row) => commonLic.includes(row.submod));
-    } else if (this.empStatus() === 'Uncommon') {
-      finalData = dbData.filter((row) => uncommonMap[row.mainmod]?.includes(row.submod));
-    }
+//     let dbData = filteredData.map((element) => {
+//       const mainMdl = element.lic_name.split("_")[0];
+//       const subMdl = element.lic_name.substring(
+//         element.lic_name.indexOf("_") + 1,
+//       );
 
-    const sumMap: { [key: string]: any } = {};
-    const sumRowMap: { [key: string]: any } = {};
-    const uniqueServers = new Set<string>();
+//       if (mainMdl !== subMdl) {
+//         return {
+//           ...element,
+//           mainmod: mainMdl,
+//           submod: subMdl,
+//         };
+//       }
+//     }); //DATA FORMED
 
-    finalData.forEach((entry) => {
-      const { l_qty_i, qty_dp, server, submod, mainmod } = entry;
-      const key = `${server}-${submod}`;
+//     dbData = dbData.filter(Boolean);
 
-      if (!sumMap[key]) {
-        sumMap[key] = { server, mainmod: 'Sum', submod, l_qty_i: 0, qty_dp: 0 };
-      }
-      sumMap[key].l_qty_i += Number(l_qty_i) || 0;
-      sumMap[key].qty_dp += Number(qty_dp) || 0;
+//     // 3️ GROUP BY MAINMOD → SUBMOD[]
+//     const grouped: { [mainmod: string]: string[] } = {};
 
-      if (!sumRowMap[mainmod]) {
-        sumRowMap[mainmod] = { mainmod, submod: 'Server Count', l_qty_i: 0, qty_dp: -1 };
-      }
-      const uniqueKey = `${server}_${mainmod}`;
-      if ((Number(l_qty_i) || 0) > 0 && !uniqueServers.has(uniqueKey)) {
-        uniqueServers.add(uniqueKey);
-        sumRowMap[mainmod].l_qty_i += 1;
-      }
-    });
+//     dbData.forEach((e) => {
+//       if (!grouped[e.mainmod]) grouped[e.mainmod] = [];
+//       grouped[e.mainmod].push(e.submod);
+//     });
 
-    finalData = [
-      ...Object.values(sumRowMap),
-      ...Object.values(sumMap),
-      ...finalData,
-    ];
+//     // UNIQUE LIST MAINMOD
+//     Object.keys(grouped).forEach((k) => {
+//       grouped[k] = [...new Set(grouped[k])];
+//     });
 
-    const groupedData = Object.values(
-      finalData.reduce((acc: any, item: any) => {
-        const sub = item.submod;
-        if (!acc[sub]) {
-          acc[sub] = { submod: sub };
-        }
-        const main = item.mainmod;
-        if (!acc[sub][main]) {
-          acc[sub][main] = { l_qty_i: 0, qty_dp: 0 };
-        }
-        acc[sub][main].l_qty_i += Number(item.l_qty_i || 0);
-        acc[sub][main].qty_dp += Number(item.qty_dp || 0);
-        return acc;
-      }, {}),
-    );
+//     // 4️⃣ COMMON SUBMODS — SAFE REDUCE() FIX
+//     const groupedValues = Object.values(grouped);
 
-    const api = this.gridApi();
-    if (groupedData.length > 0 && api) {
-      api.setGridOption('pinnedTopRowData', [groupedData[0]]);
-      groupedData.shift();
-    }
+//     const commonLic: string[] =
+//       groupedValues.length > 0
+//         ? groupedValues.reduce((a, b) => a.filter((x) => b.includes(x)))
+//         : [];
 
-    this.rowData.set(groupedData);
-    this.mainMod.set([...new Set(finalData.map((item) => item.mainmod))].filter(Boolean));
-    this.totalSubmod.set([...new Set(groupedData.map((item: any) => item.submod))]);
+//     // 5️⃣ UNCOMMON SUBMODS (per server)
+//     const uncommonMap: { [mainmod: string]: string[] } = {};
 
-    const subModulescount = [...new Set(groupedData.map((item: any) => item.submod))];
-    this.toolbarTitles.set(`Sub Module Count: ${subModulescount.length} of ${this.totalSubmod().length}`);
+//     Object.keys(grouped).forEach((mainmod) => {
+//       uncommonMap[mainmod] = grouped[mainmod].filter(
+//         (x) => !commonLic.includes(x),
+//       );
+//     });
 
-    this.loadColDefs();
-    api?.onFilterChanged();
-  }
+//     // 6️⃣ FILTER ACCORDING TO DROPDOWN (empStatus)
+//     let finalData = dbData;
 
-  public colDefs = signal<Array<ColDef | ColGroupDef>>([]);
+//     if (this.empStatus === "Common") {
+//       finalData = dbData.filter((row) => commonLic.includes(row.submod));
+//     }
 
-  public loadColDefs() {
-    const colDefs: Array<ColDef | ColGroupDef> = [
-      {
-        headerName: this.dict.HEADER_SERIALNO,
-        valueGetter: 'node.rowIndex + 1',
-        width: 60,
-        lockPosition: 'left',
-        menuTabs: [],
-        filter: false,
-        pinned: 'left',
-      },
-      {
-        field: 'submod',
-        headerName: 'Bundle - Sub Module',
-        width: 330,
-        pinned: 'left',
-        cellClassRules: {
-          'submod-pinned-top-align-right': (params) => params.node.rowPinned === 'top',
-        },
-      },
-    ];
+//     if (this.empStatus === "Uncommon") {
+//       finalData = dbData.filter((row) =>
+//         uncommonMap[row.mainmod]?.includes(row.submod),
+//       );
+//     }
 
-    this.mainMod().forEach((mainmod) => {
-      colDefs.push({
-        groupId: 'mainmod',
-        headerName: mainmod,
-        children: [
-          {
-            field: `${mainmod}.l_qty_i`,
-            width: 100,
-            headerName: 'I',
-            type: 'rightAligned',
-            valueGetter: (params: any) => params.data[mainmod]?.l_qty_i ?? '',
-            pinned: mainmod === 'Sum' ? 'left' : null,
-            filter: 'agNumberColumnFilter',
-          },
-          {
-            field: `${mainmod}.qty_dp`,
-            width: 80,
-            headerName: 'DP',
-            type: 'rightAligned',
-            valueGetter: (params: any) => params.data[mainmod]?.qty_dp ?? '',
-            pinned: mainmod === 'Sum' ? 'left' : null,
-            cellRenderer: (params: any) => {
-              const val = params.value;
-              if (val == -1) return ' ';
-              return val;
-            },
-            filter: 'agNumberColumnFilter',
-          },
-        ],
-      });
-    });
+//     // If dropdown = "" or "All" → full data
+//     if (!this.empStatus || this.empStatus === "All") {
+//       finalData = dbData;
+//     }
 
-    this.colDefs.set(colDefs);
-  }
+//     // 7️⃣ SUM PER SERVER-SUBMOD
+//     let sumMap: { [key: string]: any } = {};
+//     let sumRowMap: { [key: string]: any } = {};
+//     let uniqueServers = new Set<string>();
 
-  onGridReady(event: GridReadyEvent) {
-    this.gridApi.set(event.api);
-  }
+//     finalData.forEach((entry) => {
+//       const { l_qty_i, qty_dp, server, submod, mainmod } = entry;
+//       const key = `${server}-${submod}`;
 
-  public clearFilterOrg() {
-    this.orgsInputValue.set('');
-    this.processData(this.rowData(), '');
-  }
+//       if (!sumMap[key]) {
+//         sumMap[key] = {
+//           server,
+//           mainmod: "Sum",
+//           submod,
+//           l_qty_i: 0,
+//           qty_dp: 0,
+//         };
+//       }
+//       sumMap[key].l_qty_i += Number(l_qty_i);
+//       sumMap[key].qty_dp += Number(qty_dp);
 
-  public selectSts(status: 'All' | 'Common' | 'Uncommon') {
-    this.empStatus.set(status);
-    this.processData(this.rowData(), this.orgsInputValue());
-  }
+//       if (!sumRowMap[mainmod]) {
+//         sumRowMap[mainmod] = {
+//           mainmod: mainmod,
+//           submod: "Server Count",
+//           l_qty_i: 0,
+//           qty_dp: -1,
+//         };
+//       }
+//       const uniqueKey = `${server}_${mainmod}`;
+//       if (l_qty_i > 0 && !uniqueServers.has(uniqueKey)) {
+//         uniqueServers.add(uniqueKey);
+//         sumRowMap[mainmod].l_qty_i += 1;
+//       }
+//     });
 
-  public clearSts() {
-    this.empStatus.set('All');
-    this.processData(this.rowData(), this.orgsInputValue());
-  }
-}
+//     // 8️⃣ FINAL GRID DATA
+//     finalData = [
+//       ...Object.values(sumRowMap),
+//       ...Object.values(sumMap),
+//       ...finalData,
+//     ];
+//     const groupedData = Object.values(
+//       finalData.reduce((acc: any, item: any) => {
+//         const main = item.mainmod;
+//         const sub = item.submod;
+
+//         if (!acc[sub]) {
+//           acc[sub] = { submod: sub };
+//         }
+
+//         if (!acc[sub][main]) {
+//           acc[sub][main] = {
+//             l_qty_i: 0,
+//             qty_dp: 0,
+//           };
+//         }
+
+//         acc[sub][main].l_qty_i += Number(item.l_qty_i || 0);
+//         acc[sub][main].qty_dp += Number(item.qty_dp || 0);
+
+//         return acc;
+//       }, {}),
+//     );
+//     if (groupedData.length > 0) {
+//       this.gridApiLeft?.setGridOption("pinnedTopRowData", [groupedData[0]]);
+//       groupedData.shift(); //sumRowMap - pinnedtoprowdata eliminate
+//     }
+
+//     this.rowData = groupedData;
+
+//     this.mainMod = [...new Set(finalData.map((item) => item.mainmod))];
+//     this.totalSubmod = [
+//       ...new Set(groupedData.map((item: any) => item.submod)),
+//     ];
+//     this.loadColDefs();
+//     this.gridApiLeft?.onFilterChanged();
+
+//     this.reloadKey = "STOP";
+//     this.asOn = this.gblFunctions.gblAsOn();
+//     this.Tabaction.SPINNER_STATE.next(false);
+//   }
+
+//   // processData(lcldata, inputvalue) {
+//   //   let lclData = JSON.parse(JSON.stringify(lcldata)); //lic orgs data
+//   //   let filterVal = inputvalue.toUpperCase()?.split(",") ?? []; //inputvalue
+//   //   filterVal = filterVal.map((item) => item.trim());
+//   //   let filteredData = lclData.filter((item) => {
+//   //     const first = item.lic_name.split("_")[0];
+//   //     return filterVal.includes(first.toUpperCase());
+//   //   });
+
+//   //   let dbData = filteredData.map((element) => {
+//   //     const first = element.lic_name.split("_")[0]; // before first "_"
+//   //     const second = element.lic_name.substring(
+//   //       element.lic_name.indexOf("_") + 1
+//   //     ); // after first "_"
+
+//   //     return {
+//   //       ...element,
+//   //       mainmod: first,
+//   //       submod: second,
+//   //     };
+//   //   });
+//   //   let sumMap = {};
+
+//   //   dbData?.forEach((entry) => {
+//   //     const { l_qty_i, qty_dp, server, submod } = entry;
+//   //     const lclKeySum = `${server} - ${submod}`;
+//   //     if (!sumMap[lclKeySum]) {
+//   //       sumMap[lclKeySum] = {
+//   //         server: server,
+//   //         mainmod: "Sum",
+//   //         submod: submod,
+//   //         l_qty_i: l_qty_i,
+//   //         qty_dp: qty_dp,
+//   //       };
+//   //     }
+//   //   });
+//   //   Object.values(sumMap).forEach((sumEntry: any) => {
+//   //     const matchingPidEntries = dbData.filter(
+//   //       (entry: any) =>
+//   //         `${entry.server} - ${entry.submod}` ===
+//   //         `${sumEntry.server} - ${entry.submod}`
+//   //     );
+//   //     sumEntry.l_qty_i = matchingPidEntries.reduce(
+//   //       (acc: number, cur: any) => acc + Number(cur.l_qty_i),
+//   //       0
+//   //     );
+//   //     sumEntry.qty_dp = matchingPidEntries.reduce(
+//   //       (acc: number, cur: any) => acc + Number(cur.qty_dp),
+//   //       0
+//   //     );
+//   //   });
+
+//   //   this.rowData = [...Object.values(sumMap), ...Object.values(dbData)];
+//   //   console.log('row data ' + JSON.stringify(Object.values(dbData)))
+//   //   setTimeout(() => {
+//   //     this.loadColDefs();
+//   //   }, 100);
+//   // }
+
+//   // dropdown
+//   public empStatus: string = "All";
+//   public stsFiltered = [];
+//   public stsArray = ["All", "Common", "Uncommon"];
+//   public boolstsDropdown: boolean = false;
+
+//   public stsProcValue: any = "";
+
+//   toggleDropdownsts() {
+//     this.boolstsDropdown = !this.boolstsDropdown;
+//     this.stsFiltered = this.stsArray;
+//   }
+
+//   selectSts(args: any) {
+//     this.empStatus = args;
+//     this.stsProcValue = args;
+//     this.processData(this.orgsData, this.orgsInputValue);
+//     this.boolstsDropdown = false;
+//   }
+
+//   clearSts() {
+//     this.empStatus = "";
+//     this.stsProcValue = "";
+//   }
+//   @HostListener("document:click", ["$event"])
+//   clickout(event: any) {
+//     if (!event.target.closest(".dropdown")) {
+//       this.boolstsDropdown = false;
+//     }
+//   }
+
+//   filterOptionwrksts(event: any) {
+//     this.boolstsDropdown = true;
+
+//     const arr_val = event.target.value.toLowerCase();
+//     const filteredList = this.stsArray.filter((option: any) =>
+//       option.toLowerCase().includes(arr_val),
+//     );
+
+//     // this.stsProcValue = this.stsArray.find(
+//     //   //IF THIS TWO VALUE MACHES SAVE ENABLED SO WE ASSIGN THE VALUE TO THE VAR
+//     //   (level) => level.toLowerCase() === this.empStatus?.toLowerCase()
+//     // );
+
+//     if (filteredList.length == 0) {
+//       this.stsFiltered = [];
+//     } else {
+//       this.stsFiltered = filteredList;
+//     }
+//   }
+//   clearFilterOrg() {
+//     this.orgsInputValue = "";
+//   }
+//   // MAIN TOOLBAR
+//   public lic_debug_data_scroll: Boolean = false;
+//   public lic_debug_data_LeftIcon: boolean = false;
+//   public lic_debug_data_RightIcon: boolean = true;
+//   @ViewChild("lic_debug_data_toolbar", { static: true })
+//   lic_debug_data_toolbar!: ElementRef;
+
+//   @HostListener("window:resize", ["$event"])
+//   onResize(event: any) {
+//     let result_lic_debug_data = this.gblFunctions.getToolBarStatus(
+//       this.lic_debug_data_toolbar,
+//     );
+
+//     if (result_lic_debug_data.id == this.lic_debug_data_toolbar) {
+//       this.lic_debug_data_scroll = result_lic_debug_data.scrollIcon;
+//     }
+//     if (this.lic_debug_data_scroll) {
+//       this.lic_debug_data_LeftIcon = false;
+//       this.lic_debug_data_RightIcon = true;
+//     }
+//   }
+//   lic_debug_data_previousClick() {
+//     this.gblFunctions
+//       .gbl_summary_previousClick(this.lic_debug_data_toolbar)
+//       .then((result) => {
+//         this.lic_debug_data_LeftIcon = result.left;
+//         this.lic_debug_data_RightIcon = result.right;
+//       })
+//       .catch((error) => {
+//         console.error("Error in gbl_summary_nextClick:", error);
+//       });
+//   }
+//   lic_debug_data_nextClick() {
+//     this.gblFunctions
+//       .gbl_summary_nextClick(this.lic_debug_data_toolbar)
+//       .then((result) => {
+//         this.lic_debug_data_LeftIcon = result.left;
+//         this.lic_debug_data_RightIcon = result.right;
+//       })
+//       .catch((error) => {
+//         console.error("Error in gbl_summary_nextClick:", error);
+//       });
+//   }
+//   @HostListener("contextmenu", ["$event"])
+//   onRightClick(event: any) {
+//     event.preventDefault();
+//   }
+//   public colDefs: (ColDef | ColGroupDef)[] = [];
+//   // INDIVIDUAL LEFT COLUMN DEFINITION
+//   public mainMod = [];
+//   loadColDefs() {
+//     this.colDefs = [
+//       {
+//         field: "sno",
+//         headerName: this.dictionary_ag.HEADER_SERIALNO,
+//         width: 60,
+//         lockPosition: "left",
+//         menuTabs: [],
+//         valueGetter: (params: any) => {
+//           if (params.node.rowPinned) {
+//             return ``; // custom style for pinned rows
+//           } else return params.node.rowIndex + 1;
+//         },
+
+//         filter: false,
+//         pinned: "left",
+//       },
+
+//       {
+//         field: "submod",
+//         width: 330,
+//         headerName: "Bundle - Sub Module",
+//         pinned: "left",
+//         cellClassRules: {
+//           "submod-pinned-top-align-right": (params) =>
+//             params.node.rowPinned === "top",
+//         },
+//       },
+//     ];
+
+//     this.mainMod.forEach((mainmod: string) => {
+//       this.colDefs.push({
+//         groupId: "mainmod",
+//         headerName: mainmod,
+//         children: [
+//           {
+//             field: `${mainmod}.l_qty_i`,
+//             width: 100,
+//             headerName: "I",
+//             type: "rightAligned",
+//             valueGetter: (params: any) => params.data[mainmod]?.l_qty_i ?? "",
+//             pinned: mainmod == "Sum" ? "left" : null,
+//             hide: !this.headerTitles[0].selected,
+//             filter: "agNumberColumnFilter",
+//           },
+//           {
+//             field: `${mainmod}.qty_dp`,
+
+//             width: 80,
+//             headerName: "DP",
+
+//             type: "rightAligned",
+//             valueGetter: (params: any) => params.data[mainmod]?.qty_dp ?? "",
+
+//             pinned: mainmod == "Sum" ? "left" : null,
+//             hide: !this.headerTitles[1].selected,
+
+//             cellRenderer: (params: any) => {
+//               const val = params.value;
+//               if (val == -1) {
+//                 return " ";
+//               } else {
+//                 return val;
+//               }
+//             },
+//             filter: "agNumberColumnFilter",
+//           },
+//         ],
+//       });
+//     });
+//   }
+
+//   //CONTEXT MENU:
+
+//   getContextMenuItems(
+//     params: GetContextMenuItemsParams,
+//   ): (string | MenuItemDef)[] {
+//     var result: any = [];
+//     if (params.node != null) {
+//       result = [
+//         {
+//           name: "Clear Filter",
+//           action: () => {
+//             this.clearFilter(params);
+//           },
+//         },
+//         "export",
+//       ];
+//     } else {
+//       result = [
+//         {
+//           name: "Clear Filter",
+//           action: () => {
+//             this.clearFilter(params);
+//           },
+//         },
+//       ];
+//     }
+
+//     return result;
+//   }
+
+//   onGridReady(params: GridReadyEvent) {
+//     this.gridApiLeft = params.api;
+//   }
+//   onFilterSortChange() {
+//     if (this.gridApiLeft) {
+//       let filteredData = [];
+//       this.gridApiLeft.forEachNodeAfterFilterAndSort((node) => {
+//         filteredData.push(node.data);
+//       });
+//       let submodArr = [];
+//       filteredData.forEach((element) => {
+//         submodArr.push(element.submod);
+//       });
+//       // Option 1: Filter then map
+//       let subModulescount = [...new Set(submodArr)];
+//       this.toolbarTitles = `Sub Module Count: ${subModulescount.length} of ${this.totalSubmod.length}`;
+//     }
+//   }
+//   clearFilter(params) {
+//     params.api.setFilterModel(null);
+//     this.searchText = "";
+//     this.gridApiLeft.setGridOption("quickFilterText", "");
+//   }
+
+//   onCellContextMenu(params: any) {
+//     params.event.preventDefault();
+//   }
+//   clearFilter_grid() {
+//     this.searchText = "";
+//     this.gridApiLeft.setGridOption("quickFilterText", "");
+//   }
+
+//   public onFilterTextBoxChanged() {
+//     this.gridApiLeft.setGridOption(
+//       "quickFilterText",
+//       (this.elem.nativeElement.querySelector("#id_bundle") as HTMLInputElement)
+//         .value,
+//     );
+//   }
+
+//   refresh() {
+//     this.searchText = "";
+//     this.gridApiLeft.setGridOption("quickFilterText", "");
+//     this.spResult = this.api.SPArgs_bundle.getValue();
+
+//     this.orgsData = this.spResult.data;
+//     // this.orgsInputValue = this.spResult.filterVal.trim();
+//     this.processData(this.orgsData, this.orgsInputValue);
+//   }
+
+//   public getRowStyle = (params: any) => {
+//     if (params.node.rowPinned) {
+//       return { backgroundColor: "#A7E6FF" };
+//     }
+//     return null;
+//   };
+//   onWindowResize() {
+//     this.screenHeight = window.innerHeight - 110 + "px";
+//     this.screenWidth = window.innerWidth - 40 + "px";
+//   }
+//   headerTitles: any = [
+//     {
+//       text: "I-Issued",
+//       selected: true,
+//       colId: "l_qty_i",
+//     },
+//     {
+//       text: "DP-Day Peak",
+//       selected: true,
+//       colId: "qty_dp",
+//     },
+//   ];
+//   onCheckboxChange(selected: boolean, colId: string) {
+//     const allCols = this.gridApiLeft.getAllGridColumns();
+
+//     allCols.forEach((col: any) => {
+//       const suffix = col.getColId().split(".").pop(); // units, uhours, sw_hrs
+
+//       if (suffix.includes(colId)) {
+//         // SHOW (sum) or HIDE (no aggFunc)
+//         this.gridApiLeft.applyColumnState({
+//           state: [
+//             {
+//               colId: col.colId,
+//               hide: !selected,
+//             },
+//           ],
+//           applyOrder: false,
+//         });
+//       }
+//     });
+//   }
+// }
