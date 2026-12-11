@@ -25,15 +25,6 @@ body {
   color: #000000 !important;
 }
 
-.ag-header-cell-comp-wrapper,
-.ag-cell-label-container {
-  position: static !important;
-}
-
-.ag-header-cell-label {
-  overflow: visible !important;
-}
-
 .ag-header-cell .ag-header-cell-menu-button,
 .ag-header-cell .ag-header-cell-filter-button {
   position: absolute !important;

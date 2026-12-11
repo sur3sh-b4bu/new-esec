@@ -37,6 +37,20 @@ export class Division {
   public displayLimit = signal<number>(20);
   public displayedCharts = computed(() => this.filteredRowData().slice(0, this.displayLimit()));
 
+  public software = computed(() => this.gbl.currenttab()?.software);
+  public server = computed(() => this.gbl.currenttab()?.server);
+  public feature = computed(() => this.gbl.currenttab()?.feature);
+
+  public division = computed(() => {
+    const parts = [
+      'Division',
+      this.software(),
+      this.server(),
+      this.feature(),
+    ].filter(Boolean);
+    return parts.join(', ');
+  });
+
   public filteredRowData = computed(() => {
     const data = this.rowData();
     const search = this.tabState().searchText?.trim().toLowerCase();

@@ -249,6 +249,7 @@ export class DefaultLayout {
             Icon: 'assets/images/list-images/sub_license_and_agent_combined.png',
           },
           { Name: 'Debug Data', Icon: 'assets/images/list-images/sub_debug_data.png' },
+          { Name: 'Bundle', Icon: 'assets/images/list-images/sub_debug_data.png' },
         ],
         MenuIcon: 'assets/images/menu-images/license.png',
       },

@@ -188,6 +188,7 @@ export class Reservation {
     { field: 'lic', headerName: 'License', pinned: 'left', width: 170, hide: true },
     { field: 'lic_name', headerName: 'Feature', pinned: 'left', width: 170 },
     { headerName: 'Group',
+      pinned: 'left',
       children:[
         { field: 'g_type',headerName: 'Type', width: 90,},
         { field: 'g_name',headerName: 'Name', width: 90,},

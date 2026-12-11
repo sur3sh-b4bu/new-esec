@@ -1,0 +1,82 @@
+.bundle-container {
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  height: 100%;
+  box-sizing: border-box;
+}
+
+.bundle-header {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 12px;
+  background: #f8fafc;
+  border: 1px solid #e2e8f0;
+  border-radius: 6px;
+}
+
+.filter-input,
+.status-dropdown,
+.bundle-info {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.filter-input label,
+.status-dropdown label,
+.bundle-info label {
+  font-size: 13px;
+  font-weight: 600;
+  color: #334155;
+  white-space: nowrap;
+}
+
+.filter-input input {
+  padding: 6px 10px;
+  border: 1px solid #cbd5e1;
+  border-radius: 4px;
+  font-size: 13px;
+  min-width: 200px;
+}
+
+.filter-input button,
+.status-dropdown button {
+  padding: 6px 14px;
+  border: 1px solid #cbd5e1;
+  border-radius: 4px;
+  background: #ffffff;
+  color: #334155;
+  font-size: 13px;
+  cursor: pointer;
+}
+
+.filter-input button:hover,
+.status-dropdown button:hover {
+  border-color: #94a3b8;
+}
+
+.status-dropdown button.active {
+  background: #3b82f6;
+  color: #ffffff;
+  border-color: #3b82f6;
+}
+
+.bundle-info span {
+  font-size: 13px;
+  color: #334155;
+  font-weight: 500;
+}
+
+.bundle-grid {
+  flex: 1;
+  min-height: 400px;
+}
+
+.submod-pinned-top-align-right {
+  text-align: right;
+  font-weight: 600;
+}

@@ -30,7 +30,6 @@ export class LongDuration {
 
   public gridApi = signal<GridApi | null>(null);
   public rowData = signal<any[]>([]);
-  public workingDays = computed(() => this.tabState().workingDays);
   public searchText = computed(() => this.tabState().searchText);
   public rowCount = computed(() => this.rowData().length);
 
@@ -38,7 +37,7 @@ export class LongDuration {
   public server = computed(() => this.gbl.currenttab()?.server);
   public feature = computed(() => this.gbl.currenttab()?.feature);
 
-  public month = computed(() => {
+  public longDuration = computed(() => {
     const parts = [
       'Long Duration',
       this.software(),
@@ -74,7 +73,7 @@ export class LongDuration {
         this.rowData.set(result['message']);
       },
       error: (err) => {
-        this.gbl.handleHttpError('Month Load', err, false);
+        this.gbl.handleHttpError('Long Duration Load', err, false);
       },
     });
   }
@@ -99,107 +98,113 @@ export class LongDuration {
           {
             field: 'user_id',
             headerName: this.dict.HEADER_USERID,
-            width: 64,
-            filter: 'agNumberColumnFilter',
-            cellClass: 'ag-right-aligned-cell',
+            width: 200,
+            filter: 'agSetColumnFilter',
           },
           {
             field: 'user_name',
             headerName: this.dict.HEADER_USERNAME,
-            width: 214,
+            width: 200,
+            filter: 'agSetColumnFilter',
+          },
+          {
+            field: 'region',
+            headerName: this.gbl.settings()?.['LBL_REGION'] || 'Region',
+            width: 200,
+            filter: 'agSetColumnFilter',
+          },
+          {
+            field: 'country',
+            headerName: this.gbl.settings()?.['LBL_COUNTRY'] || 'Country',
+            width: 200,
+            filter: 'agSetColumnFilter',
+          },
+          {
+            field: 'divn',
+            headerName: this.gbl.settings()?.['LBL_DIVISION'] || 'Division',
+            width: 200,
+            filter: 'agSetColumnFilter',
+          },
+          {
+            field: 'dept',
+            headerName: this.gbl.settings()?.['LBL_DEPARTMENT'] || 'Department',
+            width: 200,
+            filter: 'agSetColumnFilter',
+          },
+          {
+            field: 'section',
+            headerName: this.gbl.settings()?.['LBL_SECTION'] || 'Section',
+            width: 200,
+            filter: 'agSetColumnFilter',
+          },
+          {
+            field: 'rpt_id',
+            headerName: this.dict.HEADER_REPORTING_ID,
+            width: 200,
+            filter: 'agSetColumnFilter',
+            cellClass: 'ag-right-aligned-cell',
+          },
+          {
+            field: 'city',
+            headerName: this.gbl.settings()?.['LBL_CITY'] || 'City',
+            width: 200,
+            filter: 'agSetColumnFilter',
+          },
+          {
+            field: 'state',
+            headerName: this.gbl.settings()?.['LBL_STATE'] || 'State',
+            width: 200,
+            filter: 'agSetColumnFilter',
+          },
+          {
+            field: 'bldg',
+            headerName: this.gbl.settings()?.['LBL_BUILDING'] || 'Building',
+            width: 200,
+            filter: 'agSetColumnFilter',
           },
         ],
       },
-      {
-        field: 'region',
-        headerName: this.gbl.settings()?.['LBL_REGION'] || 'Region',
-        width: 64,
-      },
-      {
-        field: 'country',
-        headerName: this.gbl.settings()?.['LBL_COUNTRY'] || 'Country',
-        width: 69,
-      },
-      {
-        field: 'divn',
-        headerName: this.gbl.settings()?.['LBL_DIVISION'] || 'Division',
-        width: 74,
-      },
-      {
-        field: 'dept',
-        headerName: this.gbl.settings()?.['LBL_DEPARTMENT'] || 'Department',
-        width: 90,
-      },
-      {
-        field: 'section',
-        headerName: this.gbl.settings()?.['LBL_SECTION'] || 'Section',
-        width: 67,
-      },
-      {
-        field: 'rpt_id',
-        headerName: this.dict.HEADER_REPORTING_ID,
-        width: 94,
-        filter: 'agNumberColumnFilter',
-        cellClass: 'ag-right-aligned-cell',
-      },
-      {
-        field: 'city',
-        headerName: this.gbl.settings()?.['LBL_CITY'] || 'City',
-        width: 50,
-      },
-      {
-        field: 'state',
-        headerName: this.gbl.settings()?.['LBL_STATE'] || 'State',
-        width: 53,
-      },
-      {
-        field: 'bldg',
-        headerName: this.gbl.settings()?.['LBL_BUILDING'] || 'Building',
-        width: 71,
-      },
+
       {
         field: 'wksn',
         headerName: this.dict.HEADER_COMPUTER,
         width: 114,
+        filter: 'agSetColumnFilter',
       },
       {
         field: 'asset_info',
         headerName: this.dict.HEADER_ASSET_INFO,
         width: 82,
+        filter: 'agSetColumnFilter',
       },
       {
-        field: 'g_type',
-        headerName: this.dict.HEADER_GROUP_TYPE,
-        width: 90,
-      },
-      {
-        field: 'g_name',
-        headerName: this.dict.HEADER_GROUP_NAME,
-        width: 96,
+        headerName: this.dict.HEADER_GROUP,
+        children: [
+          {
+            field: 'g_type',
+            headerName: this.dict.HEADER_GROUPTYPE,
+            width: 90,
+            filter: 'agSetColumnFilter',
+          },
+          {
+            field: 'g_name',
+            headerName: this.dict.HEADER_GROUPNAME,
+            width: 96,
+            filter: 'agSetColumnFilter',
+          },
+        ],
       },
       {
         field: 'ver',
         headerName: this.dict.HEADER_VERSION,
         width: 67,
+        filter: 'agSetColumnFilter',
       },
       {
         field: 'lic_type',
-        headerName: this.dict.HEADER_LIC_TYPE,
-        width: 66,
-      },
-      {
-        field: 'qty_u',
-        headerName: 'Qty Used',
-        width: 76,
-        filter: 'agNumberColumnFilter',
-        cellClass: 'ag-right-aligned-cell',
-      },
-      {
-        field: 'qty_b',
-        headerName: 'Qty Borrowed',
-        width: 103,
-        filter: 'agNumberColumnFilter',
-        cellClass: 'ag-right-aligned-cell',
+        headerName: this.dict.HEADER_LICENSE_TYPE,
+        width: 150,
+        filter: 'agSetColumnFilter',
       },
       {
         headerName: this.dict.HEADER_START,
@@ -221,35 +226,64 @@ export class LongDuration {
             field: 's_time',
             headerName: this.dict.HEADER_TIME,
             width: 70,
+            filter: 'agSetColumnFilter',
           },
         ],
       },
       {
-        field: 'u_date',
-        headerName: this.dict.HEADER_USED_DATE,
-        width: 85,
-        filter: 'agSetColumnFilter',
-        comparator: (a: any, b: any) => {
-          if (!a) return -1;
-          if (!b) return 1;
-          return this.gbl.gblCustomNewDate(a).getTime() - this.gbl.gblCustomNewDate(b).getTime();
-        },
+        headerName: this.dict.HEADER_UPDATED,
+        children: [
+          {
+            field: 'u_date',
+            headerName: this.dict.HEADER_DATE,
+            width: 85,
+            filter: 'agSetColumnFilter',
+            comparator: (a: any, b: any) => {
+              if (!a) return -1;
+              if (!b) return 1;
+              return (
+                this.gbl.gblCustomNewDate(a).getTime() - this.gbl.gblCustomNewDate(b).getTime()
+              );
+            },
+          },
+          {
+            field: 'u_time',
+            headerName: this.dict.HEADER_TIME,
+            width: 103,
+            filter: 'agSetColumnFilter',
+          },
+        ],
       },
-      {
-        field: 'u_time',
-        headerName: this.dict.HEADER_UPDATED_TIME,
-        width: 103,
-      },
+
       {
         field: 'du',
         headerName: this.dict.HEADER_HOURS_USED,
         width: 91,
-        filter: 'agNumberColumnFilter',
+        filter: 'agSetColumnFilter',
         cellClass: 'ag-right-aligned-cell',
-        valueFormatter: (p: any) =>
-          p.value != null && p.value !== '' && !isNaN(Number(p.value))
-            ? Number(p.value).toFixed(2)
-            : '',
+      },
+      {
+        headerName: this.dict.HEADER_LICENSE_HOURS,
+        width: 130,
+        filter: 'agSetColumnFilter',
+        valueFormatter: (params: any) => {
+          const lic_hrs = Number(params.data.du * params.data.qty_u);
+          return lic_hrs.toFixed(2);
+        },
+      },
+
+      {
+        field: 'qty_u',
+        headerName: this.dict.HEADER_USED,
+        width: 90,
+        filter: 'agSetColumnFilter',
+      },
+
+      {
+        field: 'qty_b',
+        headerName: this.dict.HEADER_BORROW,
+        width: 90,
+        filter: 'agSetColumnFilter',
       },
     ];
   });

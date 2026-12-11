@@ -1,1 +1,41 @@
-<p>bundle works!</p>
+<app-filter-bar
+  [showSearch]="true"
+  [showRowCount]="true"
+  [rowCount]="rowData().length"
+  [breadcrumb]="bundle()"
+></app-filter-bar>
+
+<div class="bundle-controls">
+  <div class="filter-input">
+    <label>Filter by License Name:</label>
+    <input
+      type="text"
+      [value]="orgsInputValue()"
+      (input)="bundleInputChange($event)"
+      placeholder="e.g. MATLAB"
+    />
+    <button (click)="clearFilterOrg()">Clear</button>
+    <button (click)="refresh()">Refresh</button>
+  </div>
+
+  <div class="status-group">
+    <label>Status:</label>
+    <button [class.active]="empStatus() === 'All'" (click)="selectSts('All')">All</button>
+    <button [class.active]="empStatus() === 'Common'" (click)="selectSts('Common')">Common</button>
+    <button [class.active]="empStatus() === 'Uncommon'" (click)="selectSts('Uncommon')">Uncommon</button>
+  </div>
+
+  <div class="bundle-info">
+    <span>{{ toolbarTitles() }}</span>
+  </div>
+</div>
+
+<div class="grid-wrapper">
+  <ag-grid-angular
+    class="ag-theme-balham"
+    style="width: 100%; height: 100%"
+    [rowData]="rowData()"
+    [columnDefs]="colDefs()"
+    (gridReady)="onGridReady($event)"
+  ></ag-grid-angular>
+</div>

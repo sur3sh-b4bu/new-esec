@@ -30,7 +30,6 @@ export class Denial {
 
   public gridApi = signal<GridApi | null>(null);
   public rowData = signal<any[]>([]);
-  public workingDays = computed(() => this.tabState().workingDays);
   public searchText = computed(() => this.tabState().searchText);
   public rowCount = computed(() => this.rowData().length);
 
@@ -73,7 +72,7 @@ export class Denial {
         this.rowData.set(result['message']);
       },
       error: (err) => {
-        this.gbl.handleHttpError('Month Load', err, false);
+        this.gbl.handleHttpError('Denial Load', err, false);
       },
     });
   }
@@ -98,76 +97,94 @@ export class Denial {
           {
             field: 'user_id',
             headerName: this.dict.HEADER_USERID,
-            width: 103,
+            width: 200,
+            filter: 'agSetColumnFilter',
           },
           {
             field: 'user_name',
             headerName: this.dict.HEADER_USERNAME,
-            width: 246,
+            width: 200,
+            filter: 'agSetColumnFilter',
+          },
+          {
+            field: 'region',
+            headerName: this.gbl.settings()?.['LBL_REGION'] || 'Region',
+            width: 200,
+            filter: 'agSetColumnFilter',
+          },
+          {
+            field: 'country',
+            headerName: this.gbl.settings()?.['LBL_COUNTRY'] || 'Country',
+            width: 200,
+            filter: 'agSetColumnFilter',
+          },
+          {
+            field: 'divn',
+            headerName: this.gbl.settings()?.['LBL_DIVISION'] || 'Division',
+            width: 200,
+            filter: 'agSetColumnFilter',
+          },
+          {
+            field: 'dept',
+            headerName: this.gbl.settings()?.['LBL_DEPARTMENT'] || 'Department',
+            width: 200,
+            filter: 'agSetColumnFilter',
+          },
+          {
+            field: 'section',
+            headerName: this.gbl.settings()?.['LBL_SECTION'] || 'Section',
+            width: 200,
+            filter: 'agSetColumnFilter',
+          },
+          {
+            field: 'rpt_id',
+            headerName: this.dict.HEADER_REPORTING_ID,
+            width: 200,
+            filter: 'agSetColumnFilter',
+            cellClass: 'ag-right-aligned-cell',
+          },
+          {
+            field: 'city',
+            headerName: this.gbl.settings()?.['LBL_CITY'] || 'City',
+            width: 200,
+            filter: 'agSetColumnFilter',
+          },
+          {
+            field: 'state',
+            headerName: this.gbl.settings()?.['LBL_STATE'] || 'State',
+            width: 200,
+            filter: 'agSetColumnFilter',
+          },
+          {
+            field: 'bldg',
+            headerName: this.gbl.settings()?.['LBL_BUILDING'] || 'Building',
+            width: 200,
+            filter: 'agSetColumnFilter',
           },
         ],
       },
       {
-        field: 'region',
-        headerName: this.gbl.settings()?.['LBL_REGION'] || 'Region',
-        width: 64,
-      },
-      {
-        field: 'country',
-        headerName: this.gbl.settings()?.['LBL_COUNTRY'] || 'Country',
-        width: 69,
-      },
-      {
-        field: 'divn',
-        headerName: this.gbl.settings()?.['LBL_DIVISION'] || 'Division',
-        width: 78,
-      },
-      {
-        field: 'dept',
-        headerName: this.gbl.settings()?.['LBL_DEPARTMENT'] || 'Department',
-        width: 90,
-      },
-      {
-        field: 'section',
-        headerName: this.gbl.settings()?.['LBL_SECTION'] || 'Section',
-        width: 67,
-      },
-      {
-        field: 'rpt_id',
-        headerName: this.dict.HEADER_REPORTING_ID,
-        width: 94,
-        filter: 'agNumberColumnFilter',
-        cellClass: 'ag-right-aligned-cell',
-      },
-      {
-        field: 'city',
-        headerName: this.gbl.settings()?.['LBL_CITY'] || 'City',
-        width: 50,
-      },
-      {
-        field: 'state',
-        headerName: this.gbl.settings()?.['LBL_STATE'] || 'State',
-        width: 53,
-      },
-      {
-        field: 'bldg',
-        headerName: this.gbl.settings()?.['LBL_BUILDING'] || 'Building',
-        width: 71,
-      },
-      {
         field: 'wksn',
         headerName: this.dict.HEADER_COMPUTER,
-        width: 127,
+        width: 114,
+        filter: 'agSetColumnFilter',
       },
       {
-        field: 'g_type',
-        headerName: this.dict.HEADER_GROUP_TYPE,
-        width: 90,
-      },
-      {
-        field: 'g_name',
-        headerName: this.dict.HEADER_GROUP_NAME,
-        width: 96,
+        headerName: this.dict.HEADER_GROUP,
+        children: [
+          {
+            field: 'g_type',
+            headerName: this.dict.HEADER_GROUPTYPE,
+            width: 90,
+            filter: 'agSetColumnFilter',
+          },
+          {
+            field: 'g_name',
+            headerName: this.dict.HEADER_GROUPNAME,
+            width: 96,
+            filter: 'agSetColumnFilter',
+          },
+        ],
       },
       {
         headerName: this.dict.HEADER_START,
@@ -189,30 +206,42 @@ export class Denial {
             field: 's_time',
             headerName: this.dict.HEADER_TIME,
             width: 70,
+            filter: 'agSetColumnFilter',
           },
         ],
       },
       {
         field: 'true_de',
         headerName: this.dict.HEADER_TRUE_DENIAL,
-        width: 88,
-      },
-      {
-        field: 'denial_major_code',
-        headerName: this.dict.HEADER_CODE,
-        width: 53,
+        width: 91,
         filter: 'agNumberColumnFilter',
         cellClass: 'ag-right-aligned-cell',
       },
       {
-        field: 'denial_full_code',
-        headerName: this.dict.HEADER_CODE,
-        width: 64,
+        headerName: this.dict.HEADER_DENIAL_CODE,
+        children:[
+          {
+            field: 'denial_major_code',
+            headerName: this.dict.HEADER_MAJOR,
+            width: 91,
+            filter: 'agNumberColumnFilter',
+            cellClass: 'ag-right-aligned-cell',
+          },
+          {
+            field: 'denial_full_code',
+            headerName: this.dict.HEADER_FULL,
+            width: 91,
+            filter: 'agNumberColumnFilter',
+            cellClass: 'ag-right-aligned-cell',
+          },
+        ]
       },
       {
         field: 'data',
-        headerName: this.dict.HEADER_DATA,
-        width: 369,
+        headerName: this.dict.HEADER_REASON,
+        width: 550,
+        filter: 'agNumberColumnFilter',
+        cellClass: 'ag-right-aligned-cell',
       },
     ];
   });

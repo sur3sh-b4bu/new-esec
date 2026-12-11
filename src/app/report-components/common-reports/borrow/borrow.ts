@@ -21,6 +21,7 @@ import { Dictionary } from '@app/core/service/dictionary.service';
   styleUrl: './borrow.css',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
+
 export class Borrow {
   public api = inject(ApiService);
   public gbl = inject(Gblfunction);
@@ -30,7 +31,6 @@ export class Borrow {
 
   public gridApi = signal<GridApi | null>(null);
   public rowData = signal<any[]>([]);
-  public workingDays = computed(() => this.tabState().workingDays);
   public searchText = computed(() => this.tabState().searchText);
   public rowCount = computed(() => this.rowData().length);
 
@@ -38,7 +38,7 @@ export class Borrow {
   public server = computed(() => this.gbl.currenttab()?.server);
   public feature = computed(() => this.gbl.currenttab()?.feature);
 
-  public month = computed(() => {
+  public borrow = computed(() => {
     const parts = [
       'Borrow',
       this.software(),
@@ -73,7 +73,7 @@ export class Borrow {
         this.rowData.set(result['message']);
       },
       error: (err) => {
-        this.gbl.handleHttpError('Month Load', err, false);
+        this.gbl.handleHttpError('Borrow Load', err, false);
       },
     });
   }
@@ -83,7 +83,7 @@ export class Borrow {
   }
 
   public colDefs = computed<(ColDef | ColGroupDef)[]>(() => {
-    return [
+        return [
       {
         headerName: this.dict.HEADER_SERIALNO,
         valueGetter: 'node.rowIndex + 1',
@@ -98,83 +98,101 @@ export class Borrow {
           {
             field: 'user_id',
             headerName: this.dict.HEADER_USERID,
-            width: 90,
+            width: 200,
+            filter: 'agSetColumnFilter',
           },
           {
             field: 'user_name',
             headerName: this.dict.HEADER_USERNAME,
-            width: 221,
+            width: 200,
+            filter: 'agSetColumnFilter',
+          },
+          {
+            field: 'region',
+            headerName: this.gbl.settings()?.['LBL_REGION'] || 'Region',
+            width: 200,
+            filter: 'agSetColumnFilter',
+          },
+          {
+            field: 'country',
+            headerName: this.gbl.settings()?.['LBL_COUNTRY'] || 'Country',
+            width: 200,
+            filter: 'agSetColumnFilter',
+          },
+          {
+            field: 'divn',
+            headerName: this.gbl.settings()?.['LBL_DIVISION'] || 'Division',
+            width: 200,
+            filter: 'agSetColumnFilter',
+          },
+          {
+            field: 'dept',
+            headerName: this.gbl.settings()?.['LBL_DEPARTMENT'] || 'Department',
+            width: 200,
+            filter: 'agSetColumnFilter',
+          },
+          {
+            field: 'section',
+            headerName: this.gbl.settings()?.['LBL_SECTION'] || 'Section',
+            width: 200,
+            filter: 'agSetColumnFilter',
+          },
+          {
+            field: 'rpt_id',
+            headerName: this.dict.HEADER_REPORTING_ID,
+            width: 200,
+            filter: 'agSetColumnFilter',
+            cellClass: 'ag-right-aligned-cell',
+          },
+          {
+            field: 'city',
+            headerName: this.gbl.settings()?.['LBL_CITY'] || 'City',
+            width: 200,
+            filter: 'agSetColumnFilter',
+          },
+          {
+            field: 'state',
+            headerName: this.gbl.settings()?.['LBL_STATE'] || 'State',
+            width: 200,
+            filter: 'agSetColumnFilter',
+          },
+          {
+            field: 'bldg',
+            headerName: this.gbl.settings()?.['LBL_BUILDING'] || 'Building',
+            width: 200,
+            filter: 'agSetColumnFilter',
           },
         ],
       },
-      {
-        field: 'region',
-        headerName: this.gbl.settings()?.['LBL_REGION'] || 'Region',
-        width: 64,
-      },
-      {
-        field: 'country',
-        headerName: this.gbl.settings()?.['LBL_COUNTRY'] || 'Country',
-        width: 69,
-      },
-      {
-        field: 'divn',
-        headerName: this.gbl.settings()?.['LBL_DIVISION'] || 'Division',
-        width: 70,
-      },
-      {
-        field: 'dept',
-        headerName: this.gbl.settings()?.['LBL_DEPARTMENT'] || 'Department',
-        width: 90,
-      },
-      {
-        field: 'section',
-        headerName: this.gbl.settings()?.['LBL_SECTION'] || 'Section',
-        width: 67,
-      },
-      {
-        field: 'rpt_id',
-        headerName: this.dict.HEADER_REPORTING_ID,
-        width: 94,
-        filter: 'agNumberColumnFilter',
-        cellClass: 'ag-right-aligned-cell',
-      },
-      {
-        field: 'city',
-        headerName: this.gbl.settings()?.['LBL_CITY'] || 'City',
-        width: 50,
-      },
-      {
-        field: 'state',
-        headerName: this.gbl.settings()?.['LBL_STATE'] || 'State',
-        width: 53,
-      },
-      {
-        field: 'bldg',
-        headerName: this.gbl.settings()?.['LBL_BUILDING'] || 'Building',
-        width: 71,
-      },
+
       {
         field: 'wksn',
         headerName: this.dict.HEADER_COMPUTER,
         width: 114,
+        filter: 'agSetColumnFilter',
       },
       {
-        field: 'g_type',
-        headerName: this.dict.HEADER_GROUP_TYPE,
-        width: 90,
-      },
-      {
-        field: 'g_name',
-        headerName: this.dict.HEADER_GROUP_NAME,
-        width: 96,
+        headerName: this.dict.HEADER_GROUP,
+        children: [
+          {
+            field: 'g_type',
+            headerName: this.dict.HEADER_GROUPTYPE,
+            width: 90,
+            filter: 'agSetColumnFilter',
+          },
+          {
+            field: 'g_name',
+            headerName: this.dict.HEADER_GROUPNAME,
+            width: 96,
+            filter: 'agSetColumnFilter',
+          },
+        ],
       },
       {
         field: 'qty_u',
-        headerName: 'Qty Used',
-        width: 76,
-        filter: 'agNumberColumnFilter',
-        cellClass: 'ag-right-aligned-cell',
+        headerName: this.dict.HEADER_USED,
+        width: 90,
+        filter: 'agSetColumnFilter',
       },
       {
         headerName: this.dict.HEADER_START,
@@ -196,35 +214,41 @@ export class Borrow {
             field: 's_time',
             headerName: this.dict.HEADER_TIME,
             width: 70,
+            filter: 'agSetColumnFilter',
           },
         ],
       },
       {
-        field: 'u_date',
-        headerName: this.dict.HEADER_USED_DATE,
-        width: 85,
-        filter: 'agSetColumnFilter',
-        comparator: (a: any, b: any) => {
-          if (!a) return -1;
-          if (!b) return 1;
-          return this.gbl.gblCustomNewDate(a).getTime() - this.gbl.gblCustomNewDate(b).getTime();
-        },
+        headerName: this.dict.HEADER_UPDATED,
+        children: [
+          {
+            field: 'u_date',
+            headerName: this.dict.HEADER_DATE,
+            width: 85,
+            filter: 'agSetColumnFilter',
+            comparator: (a: any, b: any) => {
+              if (!a) return -1;
+              if (!b) return 1;
+              return (
+                this.gbl.gblCustomNewDate(a).getTime() - this.gbl.gblCustomNewDate(b).getTime()
+              );
+            },
+          },
+          {
+            field: 'u_time',
+            headerName: this.dict.HEADER_TIME,
+            width: 103,
+            filter: 'agSetColumnFilter',
+          },
+        ],
       },
-      {
-        field: 'u_time',
-        headerName: this.dict.HEADER_UPDATED_TIME,
-        width: 103,
-      },
+
       {
         field: 'du',
         headerName: this.dict.HEADER_HOURS_USED,
         width: 91,
-        filter: 'agNumberColumnFilter',
+        filter: 'agSetColumnFilter',
         cellClass: 'ag-right-aligned-cell',
-        valueFormatter: (p: any) =>
-          p.value != null && p.value !== '' && !isNaN(Number(p.value))
-            ? Number(p.value).toFixed(2)
-            : '',
       },
     ];
   });

@@ -190,6 +190,7 @@ export class Dictionary {
   public HEADER_DAYS: string = "Days";
   public HEADER_DB: string = "DB";
   public HEADER_DENIAL: string = "Denial";
+  public HEADER_DENIAL_CODE: string = "Denial Code";
   public HEADER_DENIAL_COUNT: string = "Denial Count";
   public HEADER_DENIAL_DATE: string = "Denial Date";
   public HEADER_DENIAL_DAYS: string = "Denial Days";
@@ -797,6 +798,7 @@ export class Dictionary {
   public HEADER_CURRENT_ISSUED: string = "Current Issued";
   public HEADER_CURRENT_USED: string = "Current Used";
   public HEADER_LAST: string = "Last";
+  public HEADER_FULL: string = "Full";
   public HEADER_LAST_USED_DATE: string = "Last Used Date";
   public HEADER_LAST_ISSUED_FULL: string = "Last Issued";
   public HEADER_LICENSE_MANAGER_FULL: string = "License Manager";
@@ -827,6 +829,7 @@ export class Dictionary {
   public HEADER_SESSION: string = "Sessions";
   public HEADER_SESS_NAME: string = "Session";
   public HEADER_MAJORVERSION: string = "Major Version";
+  public HEADER_MAJOR: string = "Major";
   public HEADER_GEN_AVAIL: string = "General Availability";
   public HEADER_ES: string = "End of Support";
   public HEADER_ESS: string = "End of Extended Support";

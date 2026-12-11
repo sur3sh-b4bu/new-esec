@@ -18,6 +18,7 @@ export class CoFilterBar implements OnInit {
   public showHistory = input<boolean>(false);
   public showQos = input<boolean>(false);
   public showHeatmap = input<boolean>(false);
+  public showMember = input<boolean>(false);
   public showMonth = input<boolean>(false);
   public showDate = input<boolean>(false);
   public showHours = input<boolean>(false);
@@ -42,6 +43,7 @@ export class CoFilterBar implements OnInit {
       [this.showHistory(), 'History'],
       [this.showQos(), 'QOS'],
       [this.showHeatmap(), 'Heatmap'],
+      [this.showMember(), 'Member'],
       [this.showMonth(), 'Month'],
       [this.showDate(), 'Date'],
       [this.showHours(), 'Hours'],

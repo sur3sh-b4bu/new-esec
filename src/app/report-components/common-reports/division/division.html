@@ -8,6 +8,7 @@
   [showBands]="true"
   [showServer]="true"
   [showNotExpired]="true"
+  [breadcrumb]="division()"
 ></app-filter-bar>
 
 @if (viewMode() == 'list') {
@@ -22,11 +23,7 @@
     <app-co-filter-bar
       [showSummary]="true"
       [showUtilization]="true"
-      [showHistory]="true"
-      [showQos]="true"
       [showHeatmap]="true"
-      [showMonth]="true"
-      [showDate]="true"
       [showHours]="true"
       [showUsage]="true"
       [showUtilizationAndHours]="true"

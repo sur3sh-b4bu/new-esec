@@ -102,6 +102,8 @@ export const REPORT_LOADERS: Record<string, () => Promise<Type<any>>> = {
     import('@app/report-components/common-reports/heatmap/heatmap').then((m) => m.Heatmap),
   LicenseOrganization_Month: () =>
     import('@app/report-components/common-reports/month/month').then((m) => m.Month),
+  LicenseOrganization_Member: () =>
+    import('@app/report-components/common-reports/member/member').then((m) => m.Member),
   LicenseOrganization_Date: () =>
     import('@app/report-components/common-reports/date/date').then((m) => m.Date),
   LicenseOrganization_Hours: () =>
