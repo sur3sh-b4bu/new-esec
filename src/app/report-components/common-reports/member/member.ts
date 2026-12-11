@@ -76,7 +76,7 @@ export class Member {
       sql: `call esms_m.r_group_member_usage('${this.gbl.esc(server)}','${this.gbl.esc(license)}','${this.gbl.esc(groupType)}','${this.gbl.esc(groupName)}','${this.gbl.esc(this.gbl.statusStartDate())}','${this.gbl.esc(this.gbl.statusEndDate())}','${this.gbl.esc(this.gbl.usagePerDay())}')`,
     };
 
-    this.activeSub = this.api.httpPost('post_view_call', args).subscribe({
+    this.api.httpPost('post_view_call', args).subscribe({
       next: (res: any) => {
         const data = res['message'];
         data.forEach((item: any) => {

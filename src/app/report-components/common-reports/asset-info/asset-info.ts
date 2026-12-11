@@ -1,18 +1,17 @@
 import {
   ChangeDetectionStrategy,
   Component,
-  OnDestroy,
   computed,
   effect,
   inject,
   signal,
 } from '@angular/core';
-import { Subscription } from 'rxjs';
 import { ColDef, ColGroupDef, GridApi, GridReadyEvent } from 'ag-grid-community';
 import { AgGridAngular } from 'ag-grid-angular';
 import { ApiService } from '@app/core/service/api.service';
 import { Gblfunction, TAB_ID } from '@app/core/service/gblfunction.service';
 import { FilterBar } from '@app/shared/filter-bar/filter-bar';
+import { Dictionary } from '@app/core/service/dictionary.service';
 
 @Component({
   selector: 'app-asset-info',
@@ -21,17 +20,16 @@ import { FilterBar } from '@app/shared/filter-bar/filter-bar';
   styleUrl: './asset-info.css',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
-
 export class AssetInfo {
   public api = inject(ApiService);
   public gbl = inject(Gblfunction);
+  public dict = inject(Dictionary);
   private readonly tabId = inject(TAB_ID, { optional: true }) ?? this.gbl.currenttab()?.Id;
   public tabState = computed(() => this.gbl.getTabState(this.tabId));
-  private activeSub?: Subscription;
 
   public gridApi = signal<GridApi | null>(null);
   public rowData = signal<any[]>([]);
-  public workingDays = computed(() => this.tabState().workingDays);
+  public workingDays = computed(() => (this.tabState().workingDays ? 'N' : 'Y'));
   public searchText = computed(() => this.tabState().searchText);
   public rowCount = computed(() => this.rowData().length);
 
@@ -39,9 +37,9 @@ export class AssetInfo {
   public server = computed(() => this.gbl.currenttab()?.server);
   public feature = computed(() => this.gbl.currenttab()?.feature);
 
-  public month = computed(() => {
+  public assetInfo = computed(() => {
     const parts = [
-      'Month',
+      'Asset Info',
       this.software(),
       this.server(),
       this.feature(),
@@ -53,67 +51,232 @@ export class AssetInfo {
   public colDefs = computed<(ColDef | ColGroupDef)[]>(() => {
     return [
       {
-        headerName: 'S.No',
+        headerName: this.dict.HEADER_S_NO,
         valueGetter: 'node.rowIndex + 1',
         pinned: 'left',
-        width: 55,
-        filter: false,
+        width: 50,
       },
       {
-        field: 'date',
-        headerName: 'Month',
+        field: 'lic',
+        headerName: this.dict.HEADER_LICENSE,
         pinned: 'left',
-        width: 95,
+        width: 170,
+        hide: true,
+        filter: 'agSetColumnFilter',
       },
       {
-        field: 'max_qty_i',
-        headerName: 'Issued Max',
-        width: 95,
+        field: 'lic_name',
+        headerName: this.dict.HEADER_FEATURE,
+        pinned: 'left',
+        filter: 'agSetColumnFilter',
+        width: 170,
       },
       {
-        field: 'qty_r',
-        headerName: 'Reserved Max',
-        width: 105,
+        headerName: this.dict.HEADER_ASSET_INFO,
+        field: 'asset_info',
+        width: 120,
+        filter: 'agSetColumnFilter',
       },
-      { field: 'qty_db', headerName: 'Borrow', width: 80 },
       {
-        headerName: `License Hours - ${this.gbl.usagePerDay()} Hrs`,
+        headerName: this.dict.HEADER_VERSION,
+        field: 'ver',
+        width: 80,
+        filter: 'agSetColumnFilter',
+      },
+      {
+        headerName: this.dict.HEADER_ISSUED,
+        field: 'qty_i',
+        width: 80,
+        filter: 'agSetColumnFilter',
+      },
+      {
+        headerName: this.dict.HEADER_DAY_PEAK,
         children: [
           {
-            field: 'tot_du_q',
-            headerName: 'Used',
-            width: 105,
+            field: 'qty_dp',
+            headerName: this.dict.HEADER_QUANTITY,
+            width: 70,
+            filter: 'agNumberColumnFilter',
           },
           {
-            field: 'tlh_24',
-            headerName: 'Available',
-            width: 90,
-          },
-          {
-            headerName: '%',
+            field: 'p_dp',
+            headerName: this.dict.HEADER_PERCENTAGE,
             width: 90,
             cellStyle: { fontSize: '11px' },
+            valueFormatter: this.gbl.statusPercentFormatter.bind(this.gbl),
             filter: 'agNumberColumnFilter',
           },
         ],
       },
       {
-        field: 'di',
-        headerName: 'User',
-        width: 85,
+        headerName: this.dict.HEADER_DAY_AVG,
+        children: [
+          {
+            field: 'qty_da',
+            headerName: this.dict.HEADER_QUANTITY,
+            width: 70,
+            filter: 'agNumberColumnFilter',
+          },
+          {
+            field: 'p_da',
+            headerName: this.dict.HEADER_PERCENTAGE,
+            width: 90,
+            cellStyle: { fontSize: '11px' },
+            valueFormatter: this.gbl.statusPercentFormatter.bind(this.gbl),
+            filter: 'agNumberColumnFilter',
+          },
+        ],
       },
-      { field: 'de', headerName: 'Denial Count', width: 95 },
-      { field: 'ad', headerName: 'Denial Users', width: 95 },
-      { field: 'td', headerName: 'True Denial', width: 95 },
       {
-        field: 'days',
-        headerName: 'Days',
-        width: 80,
+        headerName: this.dict.HEADER_DAY_PEAK_MEAN,
+        children: [
+          {
+            field: 'qty_dpm',
+            headerName: this.dict.HEADER_QUANTITY,
+            width: 70,
+            filter: 'agNumberColumnFilter',
+          },
+          {
+            field: 'p_dpm',
+            headerName: this.dict.HEADER_PERCENTAGE,
+            width: 90,
+            cellStyle: { fontSize: '11px' },
+            valueFormatter: this.gbl.statusPercentFormatter.bind(this.gbl),
+            filter: 'agNumberColumnFilter',
+          },
+        ],
       },
       {
-        field: 'dp_days',
-        headerName: '100% Days',
+        headerName: this.dict.HEADER_DAY_AVG_MEAN,
+        children: [
+          {
+            field: 'qty_dam',
+            headerName: this.dict.HEADER_QUANTITY,
+            width: 70,
+            filter: 'agNumberColumnFilter',
+          },
+          {
+            field: 'p_dam',
+            headerName: this.dict.HEADER_PERCENTAGE,
+            width: 90,
+            cellStyle: { fontSize: '11px' },
+            valueFormatter: this.gbl.statusPercentFormatter.bind(this.gbl),
+            filter: 'agNumberColumnFilter',
+          },
+        ],
+      },
+      {
+        headerName: this.dict.HEADER_WORK_PEAK,
+        children: [
+          {
+            field: 'qty_wp',
+            headerName: this.dict.HEADER_QUANTITY,
+            width: 70,
+            filter: 'agNumberColumnFilter',
+          },
+          {
+            field: 'p_wp',
+            headerName: this.dict.HEADER_PERCENTAGE,
+            width: 90,
+            cellStyle: { fontSize: '11px' },
+            valueFormatter: this.gbl.statusPercentFormatter.bind(this.gbl),
+            filter: 'agNumberColumnFilter',
+          },
+        ],
+      },
+      {
+        headerName:  this.dict.HEADER_WORK_AVG,
+        children: [
+          {
+            field: 'qty_wa',
+            headerName: this.dict.HEADER_QUANTITY,
+            width: 70,
+            filter: 'agNumberColumnFilter',
+          },
+          {
+            field: 'p_wa',
+            headerName: this.dict.HEADER_PERCENTAGE,
+            width: 90,
+            cellStyle: { fontSize: '11px' },
+            valueFormatter: this.gbl.statusPercentFormatter.bind(this.gbl),
+            filter: 'agNumberColumnFilter',
+          },
+        ],
+      },
+      {
+        headerName:  this.dict.HEADER_WORK_PEAK_MEAN,
+        children: [
+          {
+            field: 'qty_wpm',
+            headerName: this.dict.HEADER_QUANTITY,
+            width: 70,
+            filter: 'agNumberColumnFilter',
+          },
+          {
+            field: 'p_wpm',
+            headerName: this.dict.HEADER_PERCENTAGE,
+            width: 90,
+            cellStyle: { fontSize: '11px' },
+            valueFormatter: this.gbl.statusPercentFormatter.bind(this.gbl),
+            filter: 'agNumberColumnFilter',
+          },
+        ],
+      },
+      {
+        headerName:  this.dict.HEADER_WORK_AVG_MEAN,
+        children: [
+          {
+            field: 'qty_wam',
+            headerName: this.dict.HEADER_QUANTITY,
+            width: 70,
+            filter: 'agNumberColumnFilter',
+          },
+          {
+            field: 'p_wam',
+            headerName: this.dict.HEADER_PERCENTAGE,
+            width: 90,
+            cellStyle: { fontSize: '11px' },
+            valueFormatter: this.gbl.statusPercentFormatter.bind(this.gbl),
+            filter: 'agNumberColumnFilter',
+          },
+        ],
+      },
+      {
+        field: 'count_days',
+        headerName: this.dict.HEADER_COUNT_DAYS,
         width: 90,
+        filter: 'agNumberColumnFilter',
+        cellClass: 'ag-right-aligned-cell',
+      },
+      {
+        field: 'license_hours',
+        headerName: this.dict.HEADER_LICENSE_HOURS,
+        width: 106,
+        filter: 'agNumberColumnFilter',
+        cellClass: 'ag-right-aligned-cell',
+      },
+      {
+        field: 'di',
+        headerName: this.dict.HEADER_USER,
+        width: 50,
+        filter: 'agNumberColumnFilter',
+        cellClass: 'ag-right-aligned-cell',
+      },
+      {
+        field: 'used_hours',
+        headerName: this.dict.HEADER_USED_HOURS,
+        width: 91,
+        filter: 'agNumberColumnFilter',
+        cellClass: 'ag-right-aligned-cell',
+      },
+      {
+        field: 'p_used_hours',
+        headerName: this.dict.HEADER_PERCENTAGE_USED_HOURS,
+        width: 105,
+        filter: 'agNumberColumnFilter',
+        cellClass: 'ag-right-aligned-cell',
+        valueFormatter: this.gbl.statusPercentFormatter.bind(this.gbl),
+        cellStyle: { fontSize: '11px' },
       },
     ];
   });
@@ -132,14 +295,9 @@ export class AssetInfo {
     });
   }
 
-  ngOnDestroy(): void {
-    this.activeSub?.unsubscribe();
-    this.gridApi()?.destroy();
-  }
-
   initProcess() {
     const args = {
-      sql: `call esms_m.r_organization_month('${this.gbl.server()}','${this.gbl.feature()}','${this.gbl.statusStartDate()}','${this.gbl.statusEndDate()}','${this.gbl.usagePerDay()}','${this.workingDays()}')`,
+      sql: `call esms_m.r_organization_utilization_asset_info('${this.gbl.server()}','${this.gbl.statusStartDate()}','${this.gbl.statusEndDate()}','W','${this.workingDays()}')`,
     };
 
     this.api.httpPost('post_view_call', args).subscribe({
@@ -147,7 +305,7 @@ export class AssetInfo {
         this.rowData.set(result['message']);
       },
       error: (err) => {
-        this.gbl.handleHttpError('Month Load', err, false);
+        this.gbl.handleHttpError('Asset Info Load', err, false);
       },
     });
   }
