@@ -1,0 +1,141 @@
+@if (chartValueType() === 'scatter') {
+  <app-scatter (intervalSelected)="chartValueType.set($event)" />
+} @else {
+<div class="utilization-container">
+  <app-filter-bar
+    [toggleGroups]="plotGroups()"
+    [breadcrumb]="breadcrumbText()"
+    [showShare]="true"
+  >
+    <div filter-left class="interval-group">
+      <div class="item s" [class.active]="chartValueType() === 'scatter'" (click)="chartValueType.set('scatter')">S</div>
+      <div class="item d" [class.active]="chartValueType() === 'day'" (click)="chartValueType.set('day')">D</div>
+      <div class="item w" [class.active]="chartValueType() === 'week'" (click)="chartValueType.set('week')">W</div>
+      <div class="item m" [class.active]="chartValueType() === 'month'" (click)="chartValueType.set('month')">M</div>
+      <div class="item q" [class.active]="chartValueType() === 'quarter'" (click)="chartValueType.set('quarter')">Q</div>
+      <div class="item y" [class.active]="chartValueType() === 'year'" (click)="chartValueType.set('year')">Y</div>
+    </div>
+  </app-filter-bar>
+
+  <div class="content-body" [class.split-mode]="showGrid()">
+    <div class="sidebar">
+      <div class="metric-card">
+        <div class="card-header">Non Zero Day Value : {{ stats().nonZeroDayLen }}</div>
+        <div
+          class="item dp"
+          [class.active]="dayPeak()"
+          (click)="dayPeak.set(!dayPeak())"
+        >
+          <span>{{ stats().dp.label }}</span><span>▲</span>
+        </div>
+        <div
+          class="item da"
+          [class.active]="dayAvg()"
+          (click)="dayAvg.set(!dayAvg())"
+        >
+          <span>{{ stats().da.label }}</span><span>▲</span>
+        </div>
+        <div
+          class="item dpm"
+          [class.active]="dayPeakMean()"
+          (click)="dayPeakMean.set(!dayPeakMean())"
+        >
+          <span>{{ stats().dpm.label }}</span><span>▲</span>
+        </div>
+        <div
+          class="item dam"
+          [class.active]="dayAvgMean()"
+          (click)="dayAvgMean.set(!dayAvgMean())"
+        >
+          <span>{{ stats().dam.label }}</span><span>▲</span>
+        </div>
+      </div>
+
+      <div class="metric-card">
+        <div class="card-header">Non Zero Work Value : {{ stats().nonZeroWorkLen }}</div>
+        <div
+          class="item wp"
+          [class.active]="workPeak()"
+          (click)="workPeak.set(!workPeak())"
+        >
+          <span>{{ stats().wp.label }}</span><span>▲</span>
+        </div>
+        <div
+          class="item wa"
+          [class.active]="workAvg()"
+          (click)="workAvg.set(!workAvg())"
+        >
+          <span>{{ stats().wa.label }}</span><span>▲</span>
+        </div>
+        <div
+          class="item wpm"
+          [class.active]="workPeakMean()"
+          (click)="workPeakMean.set(!workPeakMean())"
+        >
+          <span>{{ stats().wpm.label }}</span><span>▲</span>
+        </div>
+        <div
+          class="item wam"
+          [class.active]="workAvgMean()"
+          (click)="workAvgMean.set(!workAvgMean())"
+        >
+          <span>{{ stats().wam.label }}</span><span>▲</span>
+        </div>
+      </div>
+
+      <div class="item pct100">%100</div>
+      <div
+        class="item distinct-user"
+        [class.active]="distinctUsers()"
+        (click)="distinctUsers.set(!distinctUsers())"
+      >
+        DISTINCT USER
+      </div>
+      @if (plotType() === 'value') {
+        <div
+          class="item issued"
+          [class.active]="issued()"
+          (click)="issued.set(!issued())"
+        >
+          ISSUED
+        </div>
+      }
+    </div>
+
+    <div class="chart-area">
+      <highcharts-chart
+        [options]="chartOptions()"
+        [oneToOne]="true"
+        style="width: 100%; height: 100%; display: block;"
+      ></highcharts-chart>
+    </div>
+  </div>
+
+  <div class="grid-toolbar">
+    <div class="bar-box">
+      <div
+        class="item"
+        [class.active]="workingDays() === 'y'"
+        (click)="workingDays.update((val) => (val === 'y' ? '' : 'y'))"
+      >
+        Working Days
+      </div>
+    </div>
+
+    <button type="button" class="show-grid-btn" (click)="showGrid.set(!showGrid())">
+      {{ showGrid() ? 'Hide Grid' : 'Show Grid' }}
+    </button>
+
+    <span class="row-count">Rows : {{ filteredRows().length }}</span>
+  </div>
+
+  <div class="grid-panel" [class.is-visible]="showGrid()">
+    <ag-grid-angular
+      [rowData]="filteredRows()"
+      [columnDefs]="colDefs()"
+      style="width: 100%; height: 100%"
+      class="ag-theme-balham"
+    ></ag-grid-angular>
+  </div>
+</div>
+}

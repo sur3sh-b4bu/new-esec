@@ -1,0 +1,199 @@
+<div class="toolbar-container">
+  <ng-content select="[filter-left]" />
+
+  @for (group of toggleGroups(); track $index) {
+    <div class="bar-box">
+      @if (group.title) {
+        <span class="label-title">{{ group.title }}</span>
+      }
+      @for (opt of group.options; track opt.label) {
+        <div
+          class="item"
+          [class]="opt.cls || ''"
+          [class.active]="opt.active"
+          (click)="opt.onClick()"
+        >
+          {{ opt.label }}
+        </div>
+      }
+    </div>
+  }
+
+  @if (showViews()) {
+    <div class="button-group">
+      <button class="icon-btn" title="Dashboard View" (click)="gbl.updateActiveFilter('viewMode', 'dashboard')">
+        <img
+          src="assets/images/view_speedometer.png"
+          alt="Dashboard View"
+          class="toolbar-btn-icon"
+          width="22"
+          height="22"
+          decoding="sync"
+          loading="eager"
+        />
+      </button>
+      <button class="icon-btn" title="List View" (click)="gbl.updateActiveFilter('viewMode', 'list')">
+        <img
+          src="assets/images/view_list.png"
+          alt="List View"
+          class="toolbar-btn-icon"
+          width="22"
+          height="22"
+          decoding="sync"
+          loading="eager"
+        />
+      </button>
+    </div>
+    <div class="toolbar-divider"></div>
+  }
+
+  @if (showSearch()) {
+    <div class="filter-card">
+      <input
+        class="filter-box"
+        type="text"
+        placeholder="Filter..."
+        [value]="gbl.activeTabState().searchText"
+        (input)="gbl.currenttab() && gbl.updateActiveFilter('searchText', $any($event.target).value)"
+      />
+    </div>
+    <div class="toolbar-divider"></div>
+  }
+
+  @if (showRange()) {
+    <div class="filter-card">
+      <span class="card-label">RANGE:</span>
+      <select class="clean-select" [value]="gbl.activeTabState().range" (change)="gbl.updateActiveFilter('range', $any($event.target).value)">
+        <option value="YTD">YTD</option>
+        <option value="360">360 Days</option>
+        <option value="180">180 Days</option>
+        <option value="90">90 Days</option>
+        <option value="60">60 Days</option>
+        <option value="30">30 Days</option>
+        <option value="15">15 Days</option>
+        <option value="07">7 Days</option>
+      </select>
+    </div>
+  }
+
+  @if (showOption()) {
+    <div class="filter-card">
+      <span class="card-label">OPTION:</span>
+      <select class="clean-select" (change)="gbl.updateActiveFilter('option', $any($event.target).value)" [value]="gbl.activeTabState().option">
+        <optgroup label="Day (00:00 - 23:59)">
+          <option value="dp">DP</option>
+          <option value="dpm">DPM</option>
+          <option value="da">DA</option>
+          <option value="dam">DAM</option>
+        </optgroup>
+        <optgroup label="Work (09:00 - 18:45)">
+          <option value="wp">WP</option>
+          <option value="wpm">WPM</option>
+          <option value="wa">WA</option>
+          <option value="wam">WAM</option>
+        </optgroup>
+      </select>
+    </div>
+  }
+
+    @if (showBands()) {
+    <div class="toolbar-divider"></div>
+    <div
+      class="filter-card band-card green-card toggle-card"
+      [class.active]="gbl.activeTabState().bandUnder60"
+      (click)="gbl.updateActiveFilter('bandUnder60', !gbl.activeTabState().bandUnder60)"
+    >
+      <span class="band-dot green-dot"></span>
+      <span class="band-text">&lt; 60%</span>
+    </div>
+
+    <div
+      class="filter-card band-card yellow-card toggle-card"
+      [class.active]="gbl.activeTabState().band60to80"
+      (click)="gbl.updateActiveFilter('band60to80', !gbl.activeTabState().band60to80)"
+    >
+      <span class="band-dot orange-dot"></span>
+      <span class="band-text">&ge; 60% to &lt; 80%</span>
+    </div>
+
+    <div
+      class="filter-card band-card red-card toggle-card"
+      [class.active]="gbl.activeTabState().bandOver80"
+      (click)="gbl.updateActiveFilter('bandOver80', !gbl.activeTabState().bandOver80)"
+    >
+      <span class="band-dot red-dot"></span>
+      <span class="band-text">&ge; 80%</span>
+    </div>
+  }
+
+  @if (showFeature()) {
+    <div class="filter-card feature-card">
+      <span class="card-label">FEATURE:</span>
+      <select class="clean-select" [value]="gbl.activeTabState().feature" (change)="gbl.updateActiveFilter('feature', $any($event.target).value)">
+        <option value="All">All Feature</option>
+        <option value="Pri">Primary Feature</option>
+        <option value="AUTOCAD">AUTOCAD</option>
+        <option value="autocad_min">autocad_min</option>
+        <option value="TEST_FEATURES">TEST_FEATURES</option>
+      </select>
+    </div>
+  }
+
+  @if (showServer()) {
+    <div class="toolbar-divider"></div>
+    <div class="filter-card toggle-group">
+      <span class="card-label">SERVER:</span>
+      <div
+        class="toggle-item"
+        [class.active]="gbl.activeTabState().active"
+        (click)="gbl.updateActiveFilter('active', !gbl.activeTabState().active)"
+      >
+        Active
+      </div>
+      <div
+        class="toggle-item"
+        [class.active]="gbl.activeTabState().inactive"
+        (click)="gbl.updateActiveFilter('inactive', !gbl.activeTabState().inactive)"
+      >
+        Inactive
+      </div>
+    </div>
+  }
+
+  @if (showNotExpired()) {
+    <div class="toolbar-divider"></div>
+    <div
+      class="filter-card toggle-card"
+      [class.active]="gbl.activeTabState().notExpired"
+      (click)="gbl.updateActiveFilter('notExpired', !gbl.activeTabState().notExpired)"
+    >
+      Not Expired
+    </div>
+  }
+
+  @if (showWorkingDays()) {
+    <div
+      class="filter-card toggle-card"
+      [class.active]="isWorkingDays()"
+      (click)="onWorkingDaysClick()"
+    >
+      Working Days
+    </div>
+  }
+
+  @if (showBreadcrumb() || breadcrumb() !== null) {
+    <div class="breadcrumb-text" [title]="breadcrumbText()">{{ breadcrumbText() }}</div>
+  }
+
+  <ng-content select="[filter-right]" />
+
+  @if (showRowCount()) {
+    <div class="rowcount filter-card">
+      <span>Rows : <strong>{{ rowCount() !== null ? rowCount() : gbl.activeTabState().rowCount }}</strong></span>
+    </div>
+  }
+
+  @if (showShare()) {
+    <div class="share-btn" [title]="shareTitle()" (click)="shareClick.emit()">↗</div>
+  }
+</div>

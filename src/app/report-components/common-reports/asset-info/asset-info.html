@@ -1,0 +1,17 @@
+<app-filter-bar
+  [showSearch]="true"
+  [showRowCount]="true"
+  [rowCount]="rowData().length"
+  [showWorkingDays]="true"
+  [breadcrumb]="month()"
+></app-filter-bar>
+
+<div class="grid-wrapper">
+  <ag-grid-angular
+    class="ag-theme-balham"
+    style="width: 100%; height: 100%"
+    [rowData]="rowData()"
+    [columnDefs]="colDefs()"
+    (gridReady)="onGridReady($event)"
+  ></ag-grid-angular>
+</div>

@@ -1,0 +1,132 @@
+<div class="qos-container">
+  <app-filter-bar
+    [toggleGroups]="filterGroups()"
+    [showWorkingDays]="true"
+    [workingDays]="workingDays()"
+    (workingDaysToggle)="workingDays.set($event)"
+    [breadcrumb]="breadcrumb()"
+  ></app-filter-bar>
+
+  <div class="sub-bar">
+    <div class="input-item">
+      <div>Reduction :</div>
+      <input
+        #red
+        type="text"
+        [value]="reductionInput()"
+        (change)="setNum(reductionInput, red.value, 1)"
+        (keydown.enter)="setNum(reductionInput, red.value, 1)"
+        class="num-input"
+      />
+    </div>
+
+    <div class="input-item">
+      <div>Percentage :</div>
+      <input
+        #pct
+        type="text"
+        [value]="percentageInput()"
+        (input)="setNum(percentageInput, pct.value, 0, 100)"
+        class="num-input"
+      />
+    </div>
+
+    <div class="calc-btn" title="Extrapolation" (click)="showExtrapolation.set(!showExtrapolation())">🖩</div>
+
+    <div class="badge-group">
+      <div class="badge green">{{ totalLabel() }}</div>
+      <div class="badge red">{{ unusedLabel() }}</div>
+      <div
+        class="badge"
+        [class.green]="qosAnalysis().normalPred.achievable"
+        [class.red]="!qosAnalysis().normalPred.achievable"
+      >
+        {{
+          qosAnalysis().normalPred.achievable
+            ? 'License Required : ' + qosAnalysis().normalPred.licCntText
+            : 'QOS not achievable'
+        }}
+      </div>
+    </div>
+
+    <div class="bar-box right-align">
+      <div class="item" [class.active]="hoursPerDay()" (click)="hoursPerDay.set(!hoursPerDay())">
+        Hours Per Day : {{ gbl.usagePerDay() }}
+      </div>
+    </div>
+  </div>
+
+  <div class="content-body">
+    <div class="chart-area">
+      <highcharts-chart
+        [options]="chartOptions()"
+        [oneToOne]="true"
+        style="width: 100%; height: 100%; display: block;"
+      ></highcharts-chart>
+
+      @if (showExtrapolation()) {
+        <div class="extrapolation-dialog">
+          <div class="dialog-header">
+            <div>Extrapolation : Percentage : {{ percentageInput() }}</div>
+            <div class="close-btn" (click)="showExtrapolation.set(false)">✕</div>
+          </div>
+          <div class="dialog-body">
+            <div class="dialog-row" [class.active-row]="showNormalAnnotation()">
+              <div
+                class="item"
+                [class.active]="showNormalAnnotation()"
+                (click)="showNormalAnnotation.set(!showNormalAnnotation())"
+              >
+                Normal
+              </div>
+              <div class="dialog-val" [class.disabled]="!qosAnalysis().normalPred.achievable">
+                {{
+                  qosAnalysis().normalPred.achievable
+                    ? 'License Required : ' + qosAnalysis().normalPred.licCntText
+                    : 'QOS not achievable'
+                }}
+              </div>
+            </div>
+            <div class="dialog-row" [class.active-row]="showLinearRegression()">
+              <div
+                class="item"
+                [class.active]="showLinearRegression()"
+                (click)="showLinearRegression.set(!showLinearRegression())"
+              >
+                Linear
+              </div>
+              <div class="dialog-val" [class.disabled]="!qosAnalysis().linearModel.prediction.achievable">
+                {{
+                  qosAnalysis().linearModel.prediction.achievable
+                    ? 'License Required : ' + qosAnalysis().linearModel.prediction.licCntText
+                    : 'QOS not achievable'
+                }}
+              </div>
+            </div>
+            <div class="dialog-row" [class.active-row]="showPolyRegression()">
+              <div
+                class="item"
+                [class.active]="showPolyRegression()"
+                (click)="showPolyRegression.set(!showPolyRegression())"
+              >
+                Polynomial
+              </div>
+              <select #ord class="dialog-select" [value]="polyOrder()" (change)="setNum(polyOrder, ord.value, 2, 4)">
+                <option value="2">Order 2</option>
+                <option value="3">Order 3</option>
+                <option value="4">Order 4</option>
+              </select>
+              <div class="dialog-val" [class.disabled]="!qosAnalysis().polyModel.prediction.achievable">
+                {{
+                  qosAnalysis().polyModel.prediction.achievable
+                    ? 'License Required : ' + qosAnalysis().polyModel.prediction.licCntText
+                    : 'QOS not achievable'
+                }}
+              </div>
+            </div>
+          </div>
+        </div>
+      }
+    </div>
+  </div>
+</div>

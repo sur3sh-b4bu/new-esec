@@ -1,0 +1,116 @@
+<div class="util-hours-container">
+  <app-filter-bar
+    [toggleGroups]="filterGroups()"
+    [showWorkingDays]="true"
+    [workingDays]="workingDays()"
+    (workingDaysToggle)="workingDays.set($event)"
+    [breadcrumb]="breadcrumb()"
+  ></app-filter-bar>
+
+  <div class="content-body" #contentBody>
+    <div
+      class="left-panel"
+      [class.collapsed]="isGridCollapsed()"
+      [style.width.px]="isGridCollapsed() ? 0 : leftWidth()"
+    >
+      <div class="group-tabs">
+        @for (t of groupTabs; track t.id) {
+          <div class="group-tab" [class.active]="groupScope() === t.id" (click)="groupScope.set(t.id)">
+            {{ t.label }}
+          </div>
+        }
+      </div>
+
+      <div class="group-grid">
+        <ag-grid-angular
+          class="ag-theme-balham"
+          style="width: 100%; height: 100%;"
+          [rowData]="groupRows()"
+          [columnDefs]="groupColDefs()"
+        ></ag-grid-angular>
+      </div>
+
+      <div class="left-footer">
+        Distinct Users :
+        <span class="distinct-link" (click)="openAllUsersPopup()">{{ distinctUsers() }}</span>
+      </div>
+    </div>
+
+    <div class="splitter" (mousedown)="startResize($event)" title="Drag to resize">
+      <button
+        type="button"
+        class="split-arrow"
+        [title]="isGridCollapsed() ? 'Show Grid' : 'Hide Grid'"
+        (mousedown)="$event.stopPropagation()"
+        (click)="toggleGrid()"
+      >
+        {{ isGridCollapsed() ? '›' : '‹' }}
+      </button>
+    </div>
+
+    <div class="right-panel">
+      <div class="summary-strip">
+        <div class="criteria-box">
+          <div>
+            Report Criteria (%) : Total Utilized Hours / Total License Hours ({{ summaryStats().totalUtilPct }}%)
+          </div>
+          <div>
+            Total Utilized : {{ summaryStats().totalUtilHrs }} Hrs | Total License : {{ summaryStats().totalLicHrs }} Hrs
+          </div>
+          <div>
+            Working Time : {{ workingTimeLabel() }}, {{ summaryStats().periodLabel }} :
+            {{ summaryStats().periodsCount }}
+          </div>
+        </div>
+
+        <div class="avg-box">
+          <div class="avg-title">Average</div>
+          <div class="avg-grid">
+            <div><span>Work Peak (%)</span><strong>{{ summaryStats().workPeak }}</strong></div>
+            <div><span>Day Peak (%)</span><strong>{{ summaryStats().dayPeak }}</strong></div>
+            <div><span>Utilized Hours</span><strong>{{ summaryStats().utilHrs }}</strong></div>
+            <div><span>Utilized Hours (%) &gt; 0</span><strong>{{ summaryStats().utilPct }}</strong></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="chart-area" #chartBox>
+        <highcharts-chart
+          [options]="chartOptions()"
+          [oneToOne]="true"
+          (chartInstance)="onChartInstance($event)"
+          style="width: 100%; height: 100%; display: block;"
+        ></highcharts-chart>
+      </div>
+    </div>
+  </div>
+
+  @if (userPopupGroup(); as groupTitle) {
+    <div class="popup-backdrop" (click)="closeUserPopup()">
+      <div class="popup-dialog" (click)="$event.stopPropagation()">
+        <div class="popup-header">
+          <input
+            type="text"
+            class="popup-search"
+            placeholder="Filter..."
+            [value]="userPopupSearch()"
+            (input)="userPopupSearch.set($any($event.target).value)"
+          />
+          <span class="popup-title">
+            {{ groupTitle === 'ALL' ? '' : groupTitle + ' | ' }}Distinct Users : {{ userPopupDistinctCount() }} | Rows : {{ userPopupRows().length }}
+          </span>
+          <button type="button" class="popup-close" (click)="closeUserPopup()">×</button>
+        </div>
+        <div class="popup-grid">
+          <ag-grid-angular
+            class="ag-theme-balham"
+            style="width: 100%; height: 100%;"
+            [rowData]="userPopupRows()"
+            [columnDefs]="popupColDefs()"
+            [quickFilterText]="userPopupSearch()"
+          ></ag-grid-angular>
+        </div>
+      </div>
+    </div>
+  }
+</div>

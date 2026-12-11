@@ -1,0 +1,730 @@
+/* ==========================================================================
+   ESEC ENTERPRISE LOGIN - EXECUTIVE CORPORATE SUITE
+   Crisp, High-Speed, Professional Enterprise Color System
+   ========================================================================== */
+
+:host {
+  display: block;
+  width: 100%;
+  min-height: 100vh;
+  margin: 0;
+  padding: 0;
+  font-family:
+    -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+  background-color: #fff;
+  color: #0f172a;
+  box-sizing: border-box;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+/* --------------------------------------------------------------------------
+   Canvas & Background (Executive Light Slate with Engineering Micro-Mesh)
+   -------------------------------------------------------------------------- */
+.login-wrapper {
+  position: relative;
+  min-height: 100vh;
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 36px 20px;
+  background-color: #878c90;
+  background-image:
+    radial-gradient(circle at 50% 12%, rgba(2, 132, 199, 0.08) 0%, transparent 55%),
+    radial-gradient(#cbd5e1 1.2px, transparent 1.2px);
+  background-size:
+    100% 100%,
+    24px 24px;
+}
+
+.bg-pattern-layer {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, rgba(248, 250, 252, 0.4) 0%, rgba(226, 232, 240, 0.5) 100%);
+  pointer-events: none;
+}
+
+/* --------------------------------------------------------------------------
+   Master Login Card
+   -------------------------------------------------------------------------- */
+.login-card {
+  position: relative;
+  z-index: 2;
+  width: 100%;
+  max-width: 1020px;
+  min-height: 570px;
+  display: grid;
+  grid-template-columns: 1.15fr 1fr;
+  background: #ffffff;
+  border-radius: 18px;
+  overflow: hidden;
+  border: 1px solid #cbd5e1;
+  box-shadow:
+    0 20px 45px -12px rgba(15, 23, 42, 0.12),
+    0 8px 18px -6px rgba(15, 23, 42, 0.06),
+    0 0 0 1px rgba(15, 23, 42, 0.03);
+  animation: cardFadeUp 0.3s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+@keyframes cardFadeUp {
+  from {
+    opacity: 0;
+    transform: translateY(12px) scale(0.995);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+/* --------------------------------------------------------------------------
+   Left Showcase Panel (Executive Slate Navy - Matches ESEC App Header)
+   -------------------------------------------------------------------------- */
+.showcase-panel {
+  background: linear-gradient(155deg, #0f172a 0%, #1e293b 60%, #0f172a 100%);
+  padding: 44px 38px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  position: relative;
+  overflow: hidden;
+  border-right: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.showcase-panel::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(circle at 15% 15%, rgba(56, 189, 248, 0.08), transparent 50%);
+  pointer-events: none;
+}
+
+.showcase-content {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  justify-content: space-between;
+}
+
+/* Brand Header */
+.brand-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 26px;
+}
+
+.logo-container {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #ffffff;
+  padding: 8px 16px;
+  border-radius: 8px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.18);
+}
+
+.brand-logo {
+  height: 38px;
+  max-width: 150px;
+  width: auto;
+  object-fit: contain;
+  display: block;
+}
+
+.status-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 5px 12px;
+  border-radius: 20px;
+  background: rgba(255, 255, 255, 0.08);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  font-size: 11px;
+  font-weight: 600;
+  color: #94a3b8;
+  letter-spacing: 0.3px;
+}
+
+.pulse-indicator {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background-color: #38bdf8;
+  box-shadow: 0 0 6px #38bdf8;
+  animation: pulseLive 2s infinite ease-in-out;
+}
+
+@keyframes pulseLive {
+  0%,
+  100% {
+    transform: scale(1);
+    opacity: 1;
+  }
+  50% {
+    transform: scale(1.3);
+    opacity: 0.6;
+  }
+}
+
+/* Hero Content */
+.hero-section {
+  margin-bottom: 26px;
+}
+
+.badge-tag {
+  display: inline-block;
+  font-size: 10.5px;
+  font-weight: 700;
+  letter-spacing: 1.2px;
+  text-transform: uppercase;
+  color: #38bdf8;
+  margin-bottom: 8px;
+}
+
+.hero-title {
+  margin: 0 0 10px;
+  font-size: 25px;
+  font-weight: 700;
+  line-height: 1.28;
+  color: #ffffff;
+  letter-spacing: -0.4px;
+}
+
+.gradient-text {
+  display: block;
+  color: #38bdf8;
+}
+
+.hero-desc {
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.55;
+  color: #94a3b8;
+  max-width: 440px;
+}
+
+/* Feature Micro-Cards - Cohesive Executive Palette */
+.features-list {
+  display: flex;
+  flex-direction: column;
+  gap: 11px;
+  margin-bottom: 24px;
+}
+
+.feature-card {
+  display: flex;
+  align-items: flex-start;
+  gap: 13px;
+  padding: 11px 13px;
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid rgba(255, 255, 255, 0.07);
+  transition: all 0.18s ease;
+}
+
+.feature-card:hover {
+  background: rgba(255, 255, 255, 0.07);
+  border-color: rgba(56, 189, 248, 0.28);
+  transform: translateX(2px);
+}
+
+.feature-icon {
+  width: 30px;
+  height: 30px;
+  border-radius: 7px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  background: rgba(56, 189, 248, 0.12);
+  color: #38bdf8;
+  border: 1px solid rgba(56, 189, 248, 0.22);
+}
+
+.feature-icon svg {
+  width: 16px;
+  height: 16px;
+}
+
+.feature-text {
+  flex: 1;
+}
+
+.feature-title {
+  font-size: 12.5px;
+  font-weight: 600;
+  color: #f1f5f9;
+  margin-bottom: 2px;
+}
+
+.feature-subtitle {
+  font-size: 11.5px;
+  color: #94a3b8;
+  line-height: 1.4;
+}
+
+/* Showcase Footer */
+.showcase-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 11px;
+  color: #64748b;
+  border-top: 1px solid rgba(255, 255, 255, 0.08);
+  padding-top: 15px;
+}
+
+.powered-by strong {
+  color: #cbd5e1;
+  font-weight: 600;
+}
+
+/* --------------------------------------------------------------------------
+   Right Authentication Panel (Pristine White & Slate Hierarchy)
+   -------------------------------------------------------------------------- */
+.auth-panel {
+  background-color: #ffffff;
+  padding: 44px 38px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  position: relative;
+}
+
+.auth-box {
+  width: 100%;
+  max-width: 370px;
+  margin: 0 auto;
+}
+
+.mobile-logo-wrap {
+  display: none;
+  margin-bottom: 16px;
+}
+
+.mobile-logo {
+  height: 32px;
+  width: auto;
+  object-fit: contain;
+}
+
+/* Header */
+.auth-header {
+  margin-bottom: 22px;
+}
+
+.auth-title {
+  margin: 0 0 5px;
+  font-size: 23px;
+  font-weight: 700;
+  color: #0f172a;
+  letter-spacing: -0.4px;
+}
+
+.auth-subtitle {
+  margin: 0;
+  font-size: 13px;
+  color: #64748b;
+  line-height: 1.45;
+}
+
+/* Segmented Auth Selector Tabs (Clean Enterprise Pills) */
+.auth-type-container {
+  margin-bottom: 20px;
+}
+
+.auth-type-selector {
+  display: flex;
+  background-color: #f1f5f9;
+  padding: 3.5px;
+  border-radius: 9px;
+  gap: 3px;
+  border: 1px solid #e2e8f0;
+}
+
+.type-btn {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  height: 33px;
+  padding: 0 6px;
+  background: transparent;
+  border: none;
+  border-radius: 6px;
+  font-size: 11.5px;
+  font-weight: 500;
+  color: #64748b;
+  cursor: pointer;
+  transition: all 0.16s cubic-bezier(0.16, 1, 0.3, 1);
+  white-space: nowrap;
+}
+
+.type-btn .tab-icon {
+  width: 13.5px;
+  height: 13.5px;
+  flex-shrink: 0;
+  opacity: 0.75;
+  transition: opacity 0.16s ease;
+}
+
+.type-btn:hover {
+  color: #0f172a;
+  background: rgba(255, 255, 255, 0.55);
+}
+
+.type-btn.active {
+  background: #ffffff;
+  color: #0284c7;
+  font-weight: 600;
+  box-shadow:
+    0 1px 4px rgba(0, 0, 0, 0.08),
+    0 1px 1px rgba(0, 0, 0, 0.04);
+}
+
+.type-btn.active .tab-icon {
+  opacity: 1;
+  color: #0284c7;
+}
+
+/* Form Groups & Inputs */
+.auth-form {
+  display: flex;
+  flex-direction: column;
+  gap: 15px;
+}
+
+.form-group {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.form-label {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 12px;
+  font-weight: 600;
+  color: #334155;
+}
+
+.field-badge {
+  font-size: 10px;
+  font-weight: 600;
+  color: #0284c7;
+  background: #f0f9ff;
+  padding: 1px 6px;
+  border-radius: 4px;
+  border: 1px solid #bae6fd;
+}
+
+.input-wrapper {
+  position: relative;
+  display: flex;
+  align-items: center;
+  height: 40px;
+  background-color: #f8fafc;
+  border: 1px solid #cbd5e1;
+  border-radius: 8px;
+  padding: 0 11px;
+  transition: all 0.16s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.input-wrapper:hover {
+  border-color: #94a3b8;
+  background-color: #ffffff;
+}
+
+.input-wrapper:focus-within {
+  border-color: #0284c7;
+  background-color: #ffffff;
+  box-shadow: 0 0 0 3px rgba(2, 132, 199, 0.14);
+}
+
+.input-wrapper.readonly {
+  background-color: #f1f5f9;
+  border-color: #e2e8f0;
+}
+
+.input-icon {
+  width: 15px;
+  height: 15px;
+  color: #64748b;
+  flex-shrink: 0;
+  margin-right: 9px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: color 0.16s ease;
+}
+
+.input-wrapper:focus-within .input-icon {
+  color: #0284c7;
+}
+
+.form-control {
+  flex: 1;
+  width: 100%;
+  height: 100%;
+  border: none;
+  outline: none;
+  background: transparent;
+  font-size: 13px;
+  font-weight: 400;
+  color: #0f172a;
+  font-family: inherit;
+  padding: 0;
+}
+
+.form-control::placeholder {
+  color: #94a3b8;
+  font-size: 12px;
+}
+
+.toggle-password-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: transparent;
+  border: none;
+  padding: 4px;
+  margin-left: 4px;
+  cursor: pointer;
+  color: #64748b;
+  border-radius: 5px;
+  transition: all 0.15s ease;
+}
+
+.toggle-password-btn:hover {
+  color: #0f172a;
+  background-color: #e2e8f0;
+}
+
+.toggle-password-btn svg {
+  width: 17px;
+  height: 17px;
+}
+
+/* Primary Action Button (ESEC Corporate Ocean Blue) */
+.submit-action {
+  margin-top: 5px;
+}
+
+.btn-primary-login {
+  width: 100%;
+  height: 42px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  background: linear-gradient(135deg, #0284c7 0%, #0369a1 100%);
+  color: #ffffff;
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0.2px;
+  border: none;
+  border-radius: 8px;
+  cursor: pointer;
+  box-shadow: 0 3px 10px rgba(2, 132, 199, 0.28);
+  transition: all 0.16s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.btn-primary-login:hover:not(:disabled) {
+  background: linear-gradient(135deg, #0369a1 0%, #075985 100%);
+  box-shadow: 0 5px 16px rgba(2, 132, 199, 0.38);
+  transform: translateY(-1px);
+}
+
+.btn-primary-login:active:not(:disabled) {
+  transform: translateY(0);
+  box-shadow: 0 2px 6px rgba(2, 132, 199, 0.25);
+}
+
+.btn-primary-login:disabled {
+  opacity: 0.75;
+  cursor: not-allowed;
+  transform: none;
+}
+
+.btn-arrow {
+  width: 15px;
+  height: 15px;
+  transition: transform 0.16s ease;
+}
+
+.btn-primary-login:hover:not(:disabled) .btn-arrow {
+  transform: translateX(3px);
+}
+
+/* Spinner for loading state */
+.spinner {
+  width: 15px;
+  height: 15px;
+  border: 2px solid rgba(255, 255, 255, 0.3);
+  border-top-color: #ffffff;
+  border-radius: 50%;
+  animation: spin 0.7s linear infinite;
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* Footer & Security */
+.auth-security-footer {
+  margin-top: 22px;
+  padding-top: 15px;
+  border-top: 1px solid #f1f5f9;
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  align-items: center;
+  text-align: center;
+}
+
+.security-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 11px;
+  color: #64748b;
+  font-weight: 500;
+}
+
+.shield-icon {
+  width: 13px;
+  height: 13px;
+  color: #0284c7;
+}
+
+.support-hint {
+  font-size: 11px;
+  color: #94a3b8;
+}
+
+/* Screen reader only utility */
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* --------------------------------------------------------------------------
+   Responsive Breakpoints
+   -------------------------------------------------------------------------- */
+@media (max-width: 900px) {
+  .login-card {
+    grid-template-columns: 1fr;
+    max-width: 460px;
+    border-radius: 16px;
+  }
+
+  .showcase-panel {
+    display: none;
+  }
+
+  .mobile-logo-wrap {
+    display: flex;
+    justify-content: center;
+  }
+
+  .auth-header {
+    text-align: center;
+  }
+
+  .auth-panel {
+    padding: 34px 26px;
+  }
+}
+
+@media (max-width: 480px) {
+  .login-wrapper {
+    padding: 16px 12px;
+  }
+
+  .login-card {
+    border-radius: 14px;
+  }
+
+  .auth-panel {
+    padding: 26px 18px;
+  }
+
+  .type-btn {
+    font-size: 11px;
+    padding: 0 4px;
+  }
+
+  .type-btn .tab-icon {
+    display: none;
+  }
+}
+/* 1. Blur & dim the whole login page behind .firstLoad while chart loads */
+.login-wrapper {
+  animation: focusIntroBg 2.8s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+@keyframes focusIntroBg {
+  0%,
+  62% {
+    filter: blur(12px) brightness(0.6);
+  }
+  100% {
+    filter: none;
+  }
+}
+
+.firstLoad {
+  position: fixed;
+  top: 50%;
+  left: 50%;
+  width: 550px;
+  height: 550px;
+  z-index: 9999;
+  pointer-events: none;
+  /* Notice: NO box-shadow and NO background here */
+  animation: flyGaugeToLogo 2.8s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.firstLoad highcharts-chart {
+  display: block;
+  width: 100%;
+  height: 100%;
+  /* Drop shadow follows only the gauge arc itself, never a square box */
+  filter: drop-shadow(0 8px 18px rgba(0, 0, 0, 0.35));
+}
+
+@keyframes flyGaugeToLogo {
+  0%,
+  65% {
+    transform: translate(-50%, -50%) scale(1);
+  }
+  95%{
+    opacity: 1;
+  }
+  100% {
+    /* Shifts center 295px left, 224px up -> right beside ESEC.LIVE (~60px wide) */
+    transform: translate(calc(-50% - 410px), calc(-50% - 220px)) scale(0.02);
+    opacity: 0;
+  }
+}

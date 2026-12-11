@@ -1,0 +1,198 @@
+<div class="rt1-container">
+  <div class="rt1-main">
+    <aside class="param-sidebar" [class.collapsed]="isPanelCollapsed()">
+      <div class="param-header">
+        @if (!isPanelCollapsed()) {
+          <span class="param-title">Select Parameter</span>
+        }
+        <button
+          type="button"
+          class="collapse-btn"
+          [title]="isPanelCollapsed() ? 'Open Parameters' : 'Close Parameters'"
+          (click)="isPanelCollapsed.set(!isPanelCollapsed())"
+        >
+          {{ isPanelCollapsed() ? '›' : '×' }}
+        </button>
+      </div>
+
+      @if (!isPanelCollapsed()) {
+        <div class="session-row">
+          <button
+            type="button"
+            class="icon-action"
+            title="Load Session Template"
+            (click)="showLoadDropdown.set(!showLoadDropdown())"
+          >
+            ↓
+          </button>
+          <input
+            type="text"
+            class="session-input"
+            placeholder="Session"
+            [value]="sessionName()"
+            (input)="sessionName.set($any($event.target).value)"
+          />
+          <button type="button" class="icon-action" title="Save Session" (click)="saveTemplate()">
+            💾
+          </button>
+          <button type="button" class="icon-action" title="Clear All" (click)="clearAll()">
+            🗑
+          </button>
+        </div>
+
+        @if (showLoadDropdown()) {
+          <select
+            class="session-dropdown"
+            aria-label="Saved Sessions"
+            [value]="selectedSessionNo()"
+            (change)="onLoadTemplate($any($event.target).value)"
+          >
+            <option value="">-- Select Session --</option>
+            @for (t of templates(); track t.no) {
+              <option [value]="t.no">{{ t.session }}</option>
+            }
+          </select>
+        }
+
+        <div class="param-box">
+          <div class="box-title">Software</div>
+          <div class="search-row">
+            <input
+              type="text"
+              class="box-search"
+              placeholder="Select Software"
+              [value]="swSearch()"
+              (input)="swSearch.set($any($event.target).value)"
+            />
+            <span class="box-count">({{ selectedSoftwares().length }})</span>
+          </div>
+          <div
+            class="list-item select-all"
+            [class.active]="softwareList().length > 0 && selectedSoftwares().length === softwareList().length"
+            (click)="toggleAll(selectedSoftwares, softwareList())"
+          >
+            Select All
+          </div>
+          <div class="box-list">
+            @for (sw of softwareList(); track sw) {
+              <div
+                class="list-item"
+                [class.active]="selectedSoftwares().includes(sw)"
+                (click)="toggleSoftware(sw)"
+              >
+                {{ sw }}
+              </div>
+            }
+          </div>
+        </div>
+
+        <div class="param-box">
+          <div class="box-title">Server</div>
+          <div class="search-row">
+            <input
+              type="text"
+              class="box-search"
+              placeholder="Select Server"
+              [value]="serverSearch()"
+              (input)="serverSearch.set($any($event.target).value)"
+            />
+            <span class="box-count">({{ selectedServers().length }})</span>
+          </div>
+          <div
+            class="list-item select-all"
+            [class.active]="serverList().length > 0 && selectedServers().length === serverList().length"
+            (click)="toggleAll(selectedServers, serverList())"
+          >
+            Select All
+          </div>
+          <div class="box-list">
+            @for (svr of serverList(); track svr) {
+              <div
+                class="list-item"
+                [class.active]="selectedServers().includes(svr)"
+                (click)="toggleServer(svr)"
+              >
+                {{ svr }}
+              </div>
+            }
+          </div>
+        </div>
+
+        <div class="param-box">
+          <div class="box-title">Feature</div>
+          <div class="search-row">
+            <input
+              type="text"
+              class="box-search"
+              placeholder="Select Feature"
+              [value]="featureSearch()"
+              (input)="featureSearch.set($any($event.target).value)"
+            />
+            <span class="box-count">({{ selectedFeatures().length }})</span>
+          </div>
+          <div
+            class="list-item select-all"
+            [class.active]="featureList().length > 0 && selectedFeatures().length === featureList().length"
+            (click)="toggleAll(selectedFeatures, featureList())"
+          >
+            Select All
+          </div>
+          <div class="box-list">
+            @for (ftr of featureList(); track ftr) {
+              <div
+                class="list-item"
+                [class.active]="selectedFeatures().includes(ftr)"
+                (click)="toggleFeature(ftr)"
+              >
+                {{ ftr }}
+              </div>
+            }
+          </div>
+        </div>
+      }
+    </aside>
+
+    <div class="rt1-content">
+      @if (selectedMenu()) {
+        @switch (selectedMenu()) {
+          @case ('Dashboard') { <app-summary /> }
+          @case ('Utilization') { <app-utilization /> }
+          @case ('Date') { <app-date /> }
+          @case ('License Month') { <app-month /> }
+          @case ('Percentile') { <app-history /> }
+          @case ('Usage') { <app-usage /> }
+          @case ('Utilization and Hours') { <app-util-and-hours [reportRows]="selectedParamRows()" /> }
+          @case ('Checkout User') { <app-checkout-users /> }
+          @case ('Long Duration') { <app-long-duration /> }
+          @case ('Denial') { <app-denial /> }
+          @case ('Borrow') { <app-borrow /> }
+          @default {
+            <div class="empty-stage">{{ selectedMenu() }}</div>
+          }
+        }
+      } @else {
+        <div class="empty-stage">
+          @if (canSelectReport()) {
+            Select a report from the bottom bar to load ({{ selectedFeatures().length }} feature selected)
+          } @else {
+            Select Software / Server / Feature from the left panel first
+          }
+        </div>
+      }
+    </div>
+  </div>
+
+  <div class="bottom-report-bar" [class.disabled]="!canSelectReport()">
+    @for (item of reportList; track item.id) {
+      <button
+        type="button"
+        class="bottom-tab"
+        [class.active]="selectedMenu() === item.name"
+        [disabled]="!canSelectReport()"
+        (click)="selectReport(item.name)"
+      >
+        {{ item.name }}
+      </button>
+    }
+  </div>
+</div>

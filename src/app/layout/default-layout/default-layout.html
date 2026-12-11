@@ -1,0 +1,266 @@
+<div class="container" (mousemove)="gbl.mouseMove($event)" (mouseup)="gbl.mouseUp($event)">
+  <div
+    class="expand"
+    (click)="gbl.isExpand.set(!gbl.isExpand())"
+    [style.left.px]="gbl.isExpand() ? '37' : '174'"
+  >
+    <img [src]="'assets/images/expand-arrow.png'" alt="Expand" class="menu-icon" />
+  </div>
+  @if (gbl.showHeaderContext()) {
+    <div
+      class="header-context"
+      (mousedown)="gbl.mouseDown($event)"
+      [style.z-index.px]="gbl.zIndex()"
+    >
+      <span class="context-top">User Settings</span
+      ><span class="context-top-close" (click)="gbl.showHeaderContext.set(!gbl.showHeaderContext())"
+        >x</span
+      >
+      <div class="header-context-content">Settings</div>
+      <div class="header-context-content">My Feature</div>
+      <div class="header-context-content">My Columns</div>
+      <div class="header-context-content">My Share</div>
+      <div class="header-context-content" (click)="logoutFunction()">logout</div>
+    </div>
+  }
+  <div class="header" [style.z-index.px]="gbl.zIndex()">
+    <div class="header-logo">
+      <img [src]="'assets/images/company_logo.png'" alt="" />
+      <div class="header-title"><h1>ESEC - License Monitoring System</h1></div>
+    </div>
+    <div class="header-user" (click)="gbl.showHeaderContext.set(!gbl.showHeaderContext())">
+      <h1>{{ gbl.Email_ID() }}</h1>
+    </div>
+  </div>
+  <div class="main-content">
+    <div class="sidemenu" [style.width.px]="gbl.isExpand() ? '50' : '190'">
+      @for (val of loadData(); track $index) {
+        @if (MenuMap().has(val.MenuName) && MenuMapDB().has(val.MenuName.toUpperCase())) {
+          <div
+            class="sidemenu-val"
+            (click)="SelectMenu($event, val.MenuName)"
+            [title]="val.MenuName"
+          >
+            <div class="icon-box">
+              <img [src]="val.MenuIcon" alt="{{ val.MenuName }}" class="menu-icon" />
+            </div>
+            <span class="menu-text">{{ val.MenuName }}</span>
+          </div>
+        }
+      }
+      <div class="sidemenu-divider"></div>
+      @for (val of loadBottomData(); track $index) {
+        <div class="sidemenu-val" (click)="SelectBottomMenu(val[0], val[1])" [title]="val[0]">
+          <div class="icon-box">
+            <img [src]="val[1]" alt="{{ val[0] }}" class="menu-icon" />
+          </div>
+          <span class="menu-text">{{ val[0] }}</span>
+        </div>
+      }
+    </div>
+    <div class="content">
+      <div class="content-top">
+        <div
+          class="tab-header"
+          [style.background-color]="gbl.tabarr().length > 0 ? '#f2fbff' : 'white'"
+        >
+          @for (val of gbl.tabarr(); track val.Id; let i = $index) {
+            <div
+              class="tab-box"
+              [class.active]="
+                gbl.currenttab()?.MenuName === val.MenuName &&
+                gbl.currenttab()?.subMenuName === val.subMenuName &&
+                gbl.currenttab()?.Id === val.Id
+              "
+              [hidden]="gbl.currenttab()?.Id !== val.Id"
+              (click)="selectedTab(val)"
+            >
+              <div class="tab-img"><img [src]="val.MenuIcon" alt="" /></div>
+              <div class="tab-content">{{ val.subMenuName }}</div>
+              <div class="btn-tab"><button (click)="tabClose($event, i)">×</button></div>
+            </div>
+            <div class="tab-separator"></div>
+          }
+        </div>
+      </div>
+      <div class="content-bottom" (click)="closePanel($event)">
+        <app-a-load-components></app-a-load-components>
+        @if (gbl.showStatusBar()) {
+          <div class="status-bar"><app-status-bar></app-status-bar></div>
+        }
+      </div>
+    </div>
+  </div>
+  <div
+    class="hide-statusBar-panel"
+    [style.bottom.px]="gbl.showStatusBar() ? '23' : '0'"
+    (click)="gbl.showStatusBar.set(!gbl.showStatusBar())"
+  >
+    ^
+  </div>
+  @if (showPanel()) {
+    <div
+      class="panel"
+      [style.top.px]="this.panelTop() + 53"
+      [style.left.px]="gbl.isExpand() ? '51' : '192'"
+      (mousedown)="gbl.mouseDown($event)"
+      [style.z-index.px]="gbl.zIndex()"
+    >
+      <div class="panel-header">
+        <div class="panel-title">{{ gbl.selectedMenu() }}</div>
+      </div>
+      <div class="panel-content">
+        @for (val of panelList(); track $index) {
+          @if (
+            this.MenuMap().get(this.gbl.selectedMenu())?.includes(val.Name) &&
+            MenuMapDB().get(this.gbl.selectedMenu().toUpperCase())?.includes(val.Name.toUpperCase())
+          ) {
+            <img [src]="val.Icon" alt="{{ val.Name }}" class="menu-icon" />
+            <div class="sidelist-val" (click)="selectedList(val.Name, $index)">{{ val.Name }}</div>
+          }
+        }
+      </div>
+    </div>
+  }
+  @if (floatingTab()) {
+    @for (val of floatingTabArr(); track val.MenuName + '_' + val.subMenuName; let i = $index) {
+      <div
+        class="drag-floating-card"
+        [style.cursor]="gbl.isDragging() ? 'grapping' : 'grap'"
+        (mousedown)="gbl.mouseDown($event)"
+        [style.z-index.px]="gbl.zIndex()"
+      >
+        <div class="floating-header">
+          <div>{{ val.MenuName }} - {{ val.subMenuName }}</div>
+          <div><button (click)="floatingClose($event, i)">x</button></div>
+        </div>
+        <div class="floating-contents">
+          <app-a-load-components
+            [tabKey]="val.MenuName + '_' + val.subMenuName"
+          ></app-a-load-components>
+        </div>
+      </div>
+    }
+  }
+  @if (gbl.showTimer()) {
+    <div
+      class="popover-card timer-popover"
+      (mousedown)="gbl.mouseDown($event)"
+      [style.z-index.px]="gbl.zIndex()"
+    >
+      <div class="popover-header">
+        <span class="popover-title">Working Hours</span>
+        <button class="popover-close-btn" (click)="gbl.showTimer.set(false)">×</button>
+      </div>
+      <div class="popover-body">
+        <div class="popover-field">
+          <label>From Time</label>
+          <input type="time" [value]="gbl.statusStartTime()" class="popover-inp" (change)="gbl.statusStartTime.set($event.target.value)" />
+        </div>
+        <div class="popover-field">
+          <label>To Time</label>
+          <input type="time" [value]="gbl.statusEndTime()" class="popover-inp" (change)="gbl.statusEndTime.set($event.target.value)" />
+        </div>
+      </div>
+      <div class="popover-footer">
+        <button class="popover-btn-apply" (click)="gbl.showTimer.set(false)">Apply</button>
+      </div>
+    </div>
+  }
+
+  @if (gbl.showParameter()) {
+    <div
+      class="popover-card parameter-popover"
+      (mousedown)="gbl.mouseDown($event)"
+      [style.z-index.px]="gbl.zIndex()"
+    >
+      <div class="popover-header">
+        <span class="popover-title">Report Parameters</span>
+        <button class="popover-close-btn" (click)="gbl.showParameter.set(false)">×</button>
+      </div>
+      <div class="popover-body param-body">
+        <div class="param-row">
+          <label class="param-label" for="paramCpuHours">CPU Hours Per Day</label>
+          <input
+            id="paramCpuHours"
+            type="number"
+            min="1"
+            max="24"
+            class="param-underline-inp"
+            [value]="gbl.cpuHoursPerDay()"
+            (input)="gbl.cpuHoursPerDay.set($any($event.target).value)"
+            (blur)="gbl.cpuHoursPerDay.set(gbl.cpuHoursPerDay() || '24')"
+          />
+        </div>
+
+        <div class="param-row">
+          <label class="param-label" for="paramUsageHrs">Usage Per Day</label>
+          <div class="param-time-wrap">
+            <input
+              id="paramUsageHrs"
+              type="text"
+              inputmode="numeric"
+              maxlength="2"
+              class="param-time-part"
+              aria-label="Usage Per Day Hours"
+              [value]="gbl.usagePerDayHours()"
+              (input)="gbl.setUsagePerDayTime($any($event.target).value, gbl.usagePerDayMinutes())"
+              (blur)="gbl.setUsagePerDayTime(gbl.usagePerDayHours(), gbl.usagePerDayMinutes(), true)"
+            />
+            <span class="param-time-colon">:</span>
+            <input
+              type="text"
+              inputmode="numeric"
+              maxlength="2"
+              class="param-time-part"
+              aria-label="Usage Per Day Minutes"
+              [value]="gbl.usagePerDayMinutes()"
+              (input)="gbl.setUsagePerDayTime(gbl.usagePerDayHours(), $any($event.target).value)"
+              (blur)="gbl.setUsagePerDayTime(gbl.usagePerDayHours(), gbl.usagePerDayMinutes(), true)"
+            />
+          </div>
+        </div>
+
+        <div class="param-row">
+          <label class="param-label" for="paramPercentile">Percentile</label>
+          <input
+            id="paramPercentile"
+            type="number"
+            min="1"
+            max="100"
+            class="param-underline-inp"
+            [value]="gbl.percentile()"
+            (input)="gbl.percentile.set(+$any($event.target).value || 50)"
+          />
+        </div>
+
+        <div class="param-row">
+          <label class="param-label" for="paramLongDuration">Long Duration</label>
+          <input
+            id="paramLongDuration"
+            type="number"
+            min="1"
+            class="param-underline-inp"
+            [value]="gbl.longDuration()"
+            (input)="gbl.longDuration.set($any($event.target).value)"
+            (blur)="gbl.longDuration.set(gbl.longDuration() || '8')"
+          />
+        </div>
+      </div>
+      <div class="popover-footer">
+        <button
+          class="popover-btn-apply"
+          (click)="
+            gbl.setUsagePerDayTime(gbl.usagePerDayHours(), gbl.usagePerDayMinutes(), true);
+            gbl.showParameter.set(false)
+          "
+        >
+          Apply
+        </button>
+      </div>
+    </div>
+  }
+</div>
+@if(gbl.showError()){
+  <div class="error">{{gbl.showError()}}<button class="error-close-btn" (click)="gbl.showError.set('')"> X</button></div>
+}

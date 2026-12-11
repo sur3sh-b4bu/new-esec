@@ -1,0 +1,17 @@
+@if (tabKey(); as singleKey) {
+  @if (getComponent(singleKey); as comp) {
+    <ng-container *ngComponentOutlet="comp" />
+  }
+} @else {
+  @for (tab of gbl.tabarr(); track tab.Id) {
+    @let key = tab.MenuName + '_' + tab.subMenuName;
+    <div
+      class="tab-pane-container"
+      [class.tab-hidden]="gbl.currenttab()?.Id !== tab.Id"
+    >
+      @if (getComponent(key); as comp) {
+        <ng-container *ngComponentOutlet="comp; injector: getTabInjector(tab.Id)" />
+      }
+    </div>
+  }
+}

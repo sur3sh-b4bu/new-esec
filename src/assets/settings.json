@@ -1,0 +1,130 @@
+[
+  {
+    "_DESC": "CBAND_1_COLOR",
+    "_VALUE": "#77dd77"
+  },
+  {
+    "_DESC": "CBAND_1_VALUE",
+    "_VALUE": "60"
+  },
+  {
+    "_DESC": "CBAND_2_COLOR",
+    "_VALUE": "#ffc324"
+  },
+  {
+    "_DESC": "CBAND_2_VALUE",
+    "_VALUE": "80"
+  },
+  {
+    "_DESC": "CBAND_3_COLOR",
+    "_VALUE": "#ff6961"
+  },
+  {
+    "_DESC": "LOGIN_PASSWORD_PLACEHOLDER",
+    "_VALUE": "Password"
+  },
+  {
+    "_DESC": "LOGIN_USER_PLACEHOLDER",
+    "_VALUE": "Nibana's Email Id"
+  },
+  {
+    "_DESC": "UNDER_MAINTENANCE",
+    "_VALUE": "FALSE"
+  },
+  {
+    "_DESC": "UNDER_MAINTENANCE_MSG",
+    "_VALUE": "ESEC UNDER MAINTENANCE TILL : 23-NOV-2023 12:00 PM"
+  },
+  {
+    "_DESC": "LBL_BLDG",
+    "_VALUE": "Bldg"
+  },
+  {
+    "_DESC": "LBL_BUILDING",
+    "_VALUE": "Building"
+  },
+  {
+    "_DESC": "LBL_CITY",
+    "_VALUE": "City"
+  },
+  {
+    "_DESC": "LBL_CN",
+    "_VALUE": "CN"
+  },
+  {
+    "_DESC": "LBL_COUNTRY",
+    "_VALUE": "Country"
+  },
+  {
+    "_DESC": "LBL_CY",
+    "_VALUE": "City"
+  },
+  {
+    "_DESC": "LBL_DEPARTMENT",
+    "_VALUE": "Department"
+  },
+  {
+    "_DESC": "LBL_DEPT",
+    "_VALUE": "Dept"
+  },
+  {
+    "_DESC": "LBL_DIVISION",
+    "_VALUE": "Division"
+  },
+  {
+    "_DESC": "LBL_DIVN",
+    "_VALUE": "Divn"
+  },
+  {
+    "_DESC": "LBL_REGION",
+    "_VALUE": "Region"
+  },
+  {
+    "_DESC": "LBL_RGN",
+    "_VALUE": "RGN"
+  },
+  {
+    "_DESC": "LBL_SEC",
+    "_VALUE": "SEC"
+  },
+  {
+    "_DESC": "LBL_SECTION",
+    "_VALUE": "Section"
+  },
+  {
+    "_DESC": "LBL_ST",
+    "_VALUE": "State"
+  },
+  {
+    "_DESC": "LBL_STATE",
+    "_VALUE": "State"
+  },
+  {
+    "_DESC": "COMPANY_TITLE",
+    "_VALUE": "ESEC - Project"
+  },
+  {
+    "_DESC": "ESEC_LOGIN",
+    "_VALUE": "TRUE"
+  },
+  {
+    "_DESC": "LOGIN_TITLE",
+    "_VALUE": "ESEC - Project"
+  },
+  {
+    "_DESC": "EMP_ID_PREFIX",
+    "_VALUE": "TBD"
+  },
+  {
+    "_DESC": "PRJ_ID_PREFIX",
+    "_VALUE": "PROSPECT"
+  },
+  {
+    "_DESC": "ENABLE_EMAIL",
+    "_VALUE": false
+  },
+  {
+    "_DESC": "CHART_ANIMATION",
+    "_VALUE": false
+  }
+]

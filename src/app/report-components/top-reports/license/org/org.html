@@ -1,0 +1,118 @@
+<app-filter-bar
+  [showViews]="true"
+  [showRange]="true"
+  [showRowCount]="true"
+  [showSearch]="true"
+  [rowCount]="filteredRowData().length"
+  [showOption]="true"
+  [showBands]="true"
+  [showFeature]="true"
+  [showServer]="true"
+  [showNotExpired]="true"
+></app-filter-bar>
+
+@if (viewMode() == 'list') {
+  <ag-grid-angular
+    class="ag-theme-balham"
+    [rowData]="filteredRowData()"
+    [columnDefs]="colDefs"
+    (gridReady)="onGridReady($event)"
+    style="width: 100%; height: 100%"
+  ></ag-grid-angular>
+  <div class="co-filter-bar">
+    <app-co-filter-bar
+      [showSummary]="true"
+      [showUtilization]="true"
+      [showHistory]="true"
+      [showQos]="true"
+      [showHeatmap]="true"
+      [showMonth]="true"
+      [showDate]="true"
+      [showHours]="true"
+      [showUsage]="true"
+      [showUtilizationAndHours]="true"
+      [showCheckoutUser]="true"
+      [showCheckoutCount]="true"
+      [showLongDuration]="true"
+      [showDenial]="true"
+      [showBorrow]="true"
+      [showDivision]="true"
+      [showDepartment]="true"
+      [showReservation]="true"
+      [showAssetInfo]="true"
+      [showDebugData]="true"
+      [showBundle]="true"
+    ></app-co-filter-bar>
+  </div>
+} @else {
+  <div class="chart-main" (scroll)="onScroll($event)">
+    @for (c of displayedCharts(); track c.lic || $index) {
+      <div class="chart-card">
+        <div class="card-badge">
+          <span class="badge-text">{{ c.sw }}, {{ c.server }}, {{ c.lic }}</span>
+        </div>
+
+        <div class="card-content">
+          <div class="chart-left">
+            @if (!c._ready) {
+              <div class="skeleton-box"></div>
+            }
+            <highcharts-chart
+              [options]="chartOptions(c.p_dp)"
+              (chartInstance)="c._ready = true"
+              class="chart"
+            ></highcharts-chart>
+            <div class="chart-title">{{ c.lic_name || c.lic }}</div>
+          </div>
+
+          <div class="chart-right">
+            <div class="stat-box top">
+              <div class="stat-icon">%</div>
+              <div class="stat-content">
+                <div class="stat-col">
+                  <div class="val">{{ c.p_dp }}</div>
+                  <div class="lbl">Percentage</div>
+                </div>
+                <div class="stat-divider"></div>
+                <div class="stat-col">
+                  <div class="val">{{ c.qty_dp }}</div>
+                  <div class="lbl">Value</div>
+                </div>
+              </div>
+            </div>
+
+            <div class="stat-box middle">
+              <div class="stat-icon icon-user">👤</div>
+              <div class="stat-content">
+                <div class="stat-col">
+                  <div class="val">{{ c.di || 0 }}</div>
+                  <div class="lbl">User</div>
+                </div>
+                <div class="stat-divider"></div>
+                <div class="stat-col">
+                  <div class="val">{{ c.td }}</div>
+                  <div class="lbl">True Denial</div>
+                </div>
+              </div>
+            </div>
+
+            <div class="stat-box bottom">
+              <div class="stat-icon icon-cart">🛒</div>
+              <div class="stat-content">
+                <div class="stat-col">
+                  <div class="val">{{ c.max_qty_i || 0 }}</div>
+                  <div class="lbl">Issued (Max)</div>
+                </div>
+                <div class="stat-divider cyan-divider"></div>
+                <div class="stat-col">
+                  <div class="val cyan-val">{{ c.l_qty_i || 0 }}</div>
+                  <div class="lbl">Issued (Last)</div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    }
+  </div>
+}

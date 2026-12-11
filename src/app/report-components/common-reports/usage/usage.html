@@ -1,0 +1,139 @@
+<div class="usage-container">
+  <div class="usage-tabs">
+    <div class="tab-strip">
+      @for (tab of mainTabs; track tab.id) {
+        <button
+          type="button"
+          class="tab-btn"
+          [class.active]="activeTab() === tab.id"
+          (click)="activeTab.set(tab.id)"
+        >
+          {{ tab.label }}
+        </button>
+      }
+    </div>
+    <div class="share-btn" title="Export / Share">↗</div>
+  </div>
+
+  <div class="usage-body">
+    @switch (activeTab()) {
+      @case ('matrix') {
+        <div class="sub-tabs">
+          @for (sub of matrixTabs; track sub.id) {
+            <button
+              type="button"
+              class="sub-tab-btn"
+              [class.active]="matrixTab() === sub.id"
+              (click)="matrixTab.set(sub.id)"
+            >
+              {{ sub.label }}
+            </button>
+          }
+        </div>
+
+        <app-filter-bar
+          [showSearch]="true"
+          [showWorkingDays]="true"
+          [workingDays]="workingDays()"
+          (workingDaysToggle)="workingDays.set($event)"
+          [breadcrumb]="breadcrumb()"
+          [showRowCount]="true"
+          [rowCount]="matrixRows().length"
+          [toggleGroups]="matrixFilterGroups()"
+        >
+          <span filter-right class="distinct-users">Distinct Users : {{ matrixDistinctUsers() }}</span>
+        </app-filter-bar>
+
+        <div class="matrix-body" #matrixBody>
+          <div
+            class="matrix-left"
+            [class.collapsed]="isMatrixGridCollapsed()"
+            [style.width.px]="isMatrixGridCollapsed() ? 0 : matrixLeftWidth()"
+          >
+            <ag-grid-angular
+              class="ag-theme-balham"
+              style="width: 100%; height: 100%;"
+              [rowData]="matrixRows()"
+              [columnDefs]="matrixColDefs()"
+              [quickFilterText]="gbl.activeTabState().searchText"
+            ></ag-grid-angular>
+          </div>
+
+          <div class="matrix-splitter" (mousedown)="startResize($event)" title="Drag to resize">
+            <button
+              type="button"
+              class="split-arrow"
+              [title]="isMatrixGridCollapsed() ? 'Show Grid' : 'Hide Grid'"
+              (mousedown)="$event.stopPropagation()"
+              (click)="toggleMatrixGrid()"
+            >
+              {{ isMatrixGridCollapsed() ? '›' : '‹' }}
+            </button>
+          </div>
+
+          <div class="matrix-right" #pieContainer>
+            <div class="pie-grid" [class.single]="matrixMetric() !== 'all'">
+              @for (c of matrixCharts(); track c.id) {
+                <div class="pie-card">
+                  <highcharts-chart
+                    [options]="c.options"
+                    [oneToOne]="true"
+                    style="width: 100%; height: 100%; display: block;"
+                  ></highcharts-chart>
+                </div>
+              }
+            </div>
+          </div>
+        </div>
+
+        @if (userPopupGroup(); as groupTitle) {
+          <div class="popup-backdrop" (click)="closeUserPopup()">
+            <div class="popup-dialog" (click)="$event.stopPropagation()">
+              <div class="popup-header">
+                <span class="popup-title">{{ groupTitle }} — Rows : {{ userPopupRows().length }}</span>
+                <input
+                  type="text"
+                  class="popup-search"
+                  placeholder="Filter..."
+                  [value]="userPopupSearch()"
+                  (input)="userPopupSearch.set($any($event.target).value)"
+                />
+                <button type="button" class="popup-close" (click)="closeUserPopup()">×</button>
+              </div>
+              <div class="popup-grid">
+                <ag-grid-angular
+                  class="ag-theme-balham"
+                  style="width: 100%; height: 100%;"
+                  [rowData]="userPopupRows()"
+                  [columnDefs]="usageColDefs()"
+                  [quickFilterText]="userPopupSearch()"
+                ></ag-grid-angular>
+              </div>
+            </div>
+          </div>
+        }
+      }
+      @default {
+        <app-filter-bar
+          [showSearch]="true"
+          [showWorkingDays]="true"
+          [workingDays]="workingDays()"
+          (workingDaysToggle)="workingDays.set($event)"
+          [breadcrumb]="breadcrumb()"
+          [showRowCount]="true"
+          [rowCount]="filteredRows().length"
+        ></app-filter-bar>
+
+        <div class="grid-area">
+          <ag-grid-angular
+            class="ag-theme-balham"
+            style="width: 100%; height: 100%;"
+            [rowData]="filteredRows()"
+            [columnDefs]="usageColDefs()"
+            [quickFilterText]="gbl.activeTabState().searchText"
+          ></ag-grid-angular>
+        </div>
+      }
+    }
+  </div>
+</div>

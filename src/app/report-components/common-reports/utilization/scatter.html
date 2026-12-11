@@ -1,0 +1,117 @@
+<div class="scatter-container">
+  <app-filter-bar
+    [toggleGroups]="plotGroups()"
+    [breadcrumb]="breadcrumb()"
+    [showShare]="true"
+    shareTitle="Refresh Scatter Data"
+    (shareClick)="reload()"
+  >
+    <div filter-left class="interval-group" role="tablist" aria-label="Interval selector">
+      @for (item of intervals; track item.value) {
+        <button
+          type="button"
+          class="interval-item"
+          [class.active]="item.value === 'scatter'"
+          (click)="selectInterval(item.value)"
+        >
+          {{ item.label }}
+        </button>
+      }
+    </div>
+  </app-filter-bar>
+
+  <div class="content-body">
+    <aside class="sidebar">
+      <div class="stat-card">
+        <div class="stat-header">Non Zero Day Value : {{ nonZeroDayCount() }}</div>
+        @for (item of dayMetricItems(); track item.key) {
+          <div
+            class="stat-item"
+            [class.inactive]="!item.enabled"
+            (click)="toggleMetric(item.key)"
+            role="button"
+            tabindex="0"
+            (keydown.enter)="toggleMetric(item.key)"
+            (keydown.space)="toggleMetric(item.key); $event.preventDefault()"
+          >
+            <span
+              class="color-box"
+              [style.background-color]="item.enabled ? item.color : '#ffffff'"
+              [style.border-color]="item.color"
+            ></span>
+            <span class="stat-text">{{ item.label }}</span>
+          </div>
+        }
+      </div>
+
+      <div class="stat-card">
+        <div class="stat-header">Non Zero Work Value : {{ nonZeroWorkCount() }}</div>
+        @for (item of workMetricItems(); track item.key) {
+          <div
+            class="stat-item"
+            [class.inactive]="!item.enabled"
+            (click)="toggleMetric(item.key)"
+            role="button"
+            tabindex="0"
+            (keydown.enter)="toggleMetric(item.key)"
+            (keydown.space)="toggleMetric(item.key); $event.preventDefault()"
+          >
+            <span
+              class="color-box"
+              [style.background-color]="item.enabled ? item.color : '#ffffff'"
+              [style.border-color]="item.color"
+            ></span>
+            <span class="stat-text">{{ item.label }}</span>
+          </div>
+        }
+      </div>
+
+      @if (plotType() === 'value') {
+        <div class="stat-card single-toggle-card">
+          <div
+            class="stat-item"
+            [class.inactive]="!showIssued()"
+            (click)="toggleIssued()"
+            role="button"
+            tabindex="0"
+            (keydown.enter)="toggleIssued()"
+            (keydown.space)="toggleIssued(); $event.preventDefault()"
+          >
+            <span
+              class="color-box"
+              [style.background-color]="showIssued() ? '#a855f7' : '#ffffff'"
+              style="border-color: #a855f7"
+            ></span>
+            <span class="stat-text">ISSUED</span>
+          </div>
+        </div>
+      }
+    </aside>
+
+    <main class="chart-area">
+      @if (loading()) {
+        <div class="loading-overlay">Loading scatter data...</div>
+      }
+      <div class="chart-wrapper">
+        <highcharts-chart
+          [options]="chartOptions()"
+          [oneToOne]="true"
+          style="width: 100%; height: 100%; display: block"
+        ></highcharts-chart>
+      </div>
+    </main>
+  </div>
+
+  <div class="bottom-toolbar">
+    <div class="bar-box">
+      <div
+        class="item working-days-toggle"
+        [class.active]="workingDaysOnly()"
+        (click)="workingDaysOnly.set(!workingDaysOnly())"
+      >
+        Working Days
+      </div>
+    </div>
+    <span class="row-count">Rows : {{ totalRowCount() }}</span>
+  </div>
+</div>

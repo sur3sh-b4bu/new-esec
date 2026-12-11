@@ -1,0 +1,42 @@
+<div class="status-bar-container">
+  <div class="status-item range-item">
+    <select class="status-select" [value]="gbl.statusSelectedOption()" (change)="gbl.statusSelectedOption.set($any($event.target).value)">
+      <option value="180">180 Days</option>
+      <option value="360">360 Days</option>
+      <option value="YTD">YTD</option>
+      <option value="90">90 Days</option>
+      <option value="60">60 Days</option>
+      <option value="30">30 Days</option>
+      <option value="15">15 Days</option>
+      <option value="07">7 Days</option>
+    </select>
+    <span class="range-arrow">▲</span>
+  </div>
+
+  <div class="status-item date-item">
+    <input type="date" class="date-inp" [value]="gbl.statusStartDate()" (change)="gbl.statusStartDate.set($any($event.target).value)"  />
+  </div>
+
+  <div class="status-item date-item">
+    <input type="date" class="date-inp" [value]="gbl.statusEndDate()" (change)="gbl.statusEndDate.set($any($event.target).value)"  />
+  </div>
+
+  <div class="status-item time-item" (click)="gbl.showTimer.update((v) => !v)">
+    <img src="assets/images/status_clock.png" alt="Working Hours" class="status-img-icon" />
+    <span class="status-text" >{{ gbl.statusStartTime() }} - {{ gbl.statusEndTime() }}</span>
+  </div>
+
+  <button
+    class="param-badge-btn"
+    title="Edit Parameters"
+    (click)="gbl.showParameter.update((v) => !v)"
+  >
+    Parameters
+  </button>
+
+  <div class="status-item refresh-item" (click)="refresh()" style="cursor: pointer;" title="Refresh data">
+    <img src="assets/images/status_refresh.png" alt="Last Refreshed" class="status-img-icon" />
+    <span class="status-text">25-Jul-2026 - 15:23:21</span>
+  </div>
+</div>
+

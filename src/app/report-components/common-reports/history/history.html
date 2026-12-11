@@ -1,0 +1,35 @@
+<div class="history-container">
+  <app-filter-bar
+    [showWorkingDays]="true"
+    [workingDays]="workingDays()"
+    (workingDaysToggle)="workingDays.set($event)"
+    breadcrumb="History, TCNX, 28000@MSILGLICTCPR1, NX91110, 02-Feb-2021 To 18-Nov-2026, Last Issued : 24   X-axis Count : 24"
+  >
+    <div filter-left class="inline-controls">
+      <div class="input-item">
+        <div>Reduction :</div>
+        <input type="text" value="1" class="num-input" />
+      </div>
+
+      <div class="input-item">
+        <div>Percentile :</div>
+        <input
+          type="text"
+          [value]="gbl.percentile()"
+          (input)="gbl.percentile.set(+$any($event.target).value || 50)"
+          class="num-input"
+        />
+      </div>
+    </div>
+
+    <div filter-right class="badge-group">
+      <div class="badge">Total Data Points : {{ LabelRowData()[0]?.total }} K</div>
+      <div class="badge">100% Utilized Points : {{ LabelRowData()[0]?.p100 }} K</div>
+      <div class="badge">Percentage of 100% : {{ LabelRowData()[0]?.pp100 }}</div>
+    </div>
+  </app-filter-bar>
+
+  <div class="chart-area">
+    <highcharts-chart [options]="chartOptions()" style="width: 100%; height: 100%; display: block;"></highcharts-chart>
+  </div>
+</div>

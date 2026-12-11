@@ -1,0 +1,38 @@
+[
+  {
+    "sw": "ADOBE",
+    "issued": "Lic Quota",
+    "used": "Mem Count"
+  },
+  {
+    "sw": "AUTODESK",
+    "issued": "Subscribed",
+    "used": "Assigned"
+  },
+  {
+    "sw": "MICROSOFT",
+    "issued": "Enabled",
+    "used": "Consumed"
+  },
+  {
+    "sw": "MULESOFT",
+    "issued": "Assigned",
+    "used": "Reassigned"
+  },
+  {
+    "sw": "OMNISSA",
+    "issued": "Issued",
+    "used": "Con Session"
+  },
+  {
+    "sw": "OASYS",
+    "issued": "Issued",
+    "used": "Used"
+  },
+
+  {
+    "sw": "SIEMENS",
+    "issued": "Issued",
+    "used": "Used"
+  }
+]

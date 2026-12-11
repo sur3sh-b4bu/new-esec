@@ -1,0 +1,321 @@
+<div class="login-wrapper">
+  <!-- Professional background layer -->
+  <div class="bg-pattern-layer"></div>
+
+  <!-- Master Login Container -->
+  <div class="login-card">
+    <!-- Left Showcase Panel (Enterprise Brand, Value & Trust) -->
+    <div class="showcase-panel">
+      <div class="showcase-content">
+        <!-- Brand Header -->
+        <div class="brand-bar">
+          <div class="logo-container">
+            <img [src]="gbl.CompanyLogo()" alt="ESEC Live Logo" class="brand-logo" />
+          </div>
+          <div class="status-pill">
+            <span class="pulse-indicator"></span>
+            <span class="status-text">License Engine Live</span>
+          </div>
+        </div>
+
+        <!-- Hero Headline & Description -->
+        <div class="hero-section">
+          <div class="badge-tag">NIBANA SOLUTIONS ENTERPRISE</div>
+          <h1 class="hero-title">
+            Engineering Software
+            <span class="gradient-text">License Intelligence</span>
+          </h1>
+          <p class="hero-desc">
+            Maximize utilization, eliminate costly software denials, and optimize multi-vendor
+            CAD/CAM/CAE license portfolios in real time.
+          </p>
+        </div>
+
+        <!-- Capability Highlight Cards -->
+        <div class="features-list">
+          <div class="feature-card">
+            <div class="feature-icon">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6"
+                />
+              </svg>
+            </div>
+            <div class="feature-text">
+              <div class="feature-title">Real-Time Utilization & Denials</div>
+              <div class="feature-subtitle">
+                Live tracking across Autodesk, AVEVA, Hexagon, MATLAB & Siemens
+              </div>
+            </div>
+          </div>
+
+          <div class="feature-card">
+            <div class="feature-icon">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"
+                />
+              </svg>
+            </div>
+            <div class="feature-text">
+              <div class="feature-title">ISO 27001 Certified Governance</div>
+              <div class="feature-subtitle">
+                Role-based access control with comprehensive compliance audits
+              </div>
+            </div>
+          </div>
+
+          <div class="feature-card">
+            <div class="feature-icon">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z"
+                />
+              </svg>
+            </div>
+            <div class="feature-text">
+              <div class="feature-title">Asset Allocation & Cost Recovery</div>
+              <div class="feature-subtitle">
+                Dynamic floating pooling & project timesheet cost allocation
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Trust Footer -->
+        <div class="showcase-footer">
+          <span>Trusted by Global EPC & Engineering Leaders</span>
+          <span class="powered-by">Powered by <strong>Nibana Solutions</strong></span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Right Authentication Panel -->
+    <div class="auth-panel">
+      <div class="auth-box">
+        <!-- Header -->
+        <div class="auth-header">
+          <div class="mobile-logo-wrap">
+            <img [src]="gbl.CompanyLogo()" alt="ESEC Logo" class="mobile-logo" />
+          </div>
+          <h2 class="auth-title">Sign In</h2>
+          <p class="auth-subtitle">Enter your credentials to access your organization portal</p>
+        </div>
+
+        <!-- Authentication Mode Segmented Tabs -->
+        <div class="auth-type-container">
+          <div class="auth-type-selector" role="tablist">
+            <button
+              type="button"
+              class="type-btn"
+              [class.active]="selectedVal() === 'Esec'"
+              (click)="setAuthType('Esec')"
+              role="tab"
+              [attr.aria-selected]="selectedVal() === 'Esec'"
+            >
+              <svg class="tab-icon" viewBox="0 0 20 20" fill="currentColor">
+                <path
+                  fill-rule="evenodd"
+                  d="M10 2a8 8 0 100 16 8 8 0 000-16zm-1 5a1 1 0 112 0v3.586l2.707 2.707a1 1 0 01-1.414 1.414l-3-3A1 1 0 019 11V7z"
+                  clip-rule="evenodd"
+                />
+              </svg>
+              <span>ESEC Login</span>
+            </button>
+
+            <button
+              type="button"
+              class="type-btn"
+              [class.active]="selectedVal() === 'Ad'"
+              (click)="setAuthType('Ad')"
+              role="tab"
+              [attr.aria-selected]="selectedVal() === 'Ad'"
+            >
+              <svg class="tab-icon" viewBox="0 0 20 20" fill="currentColor">
+                <path
+                  d="M13 6a3 3 0 11-6 0 3 3 0 016 0zM18 8a2 2 0 11-4 0 2 2 0 014 0zM14 15a4 4 0 00-8 0v3h8v-3zM6 8a2 2 0 11-4 0 2 2 0 014 0zM16 18v-3a5.972 5.972 0 00-.75-2.906A3.005 3.005 0 0119 15v3h-3zM4.75 12.094A5.973 5.973 0 004 15v3H1v-3a3 3 0 013.75-2.906z"
+                />
+              </svg>
+              <span>Active Directory</span>
+            </button>
+
+            <button
+              type="button"
+              class="type-btn"
+              [class.active]="selectedVal() === 'Admin'"
+              (click)="setAuthType('Admin')"
+              role="tab"
+              [attr.aria-selected]="selectedVal() === 'Admin'"
+            >
+              <svg class="tab-icon" viewBox="0 0 20 20" fill="currentColor">
+                <path
+                  fill-rule="evenodd"
+                  d="M2.166 4.999A11.954 11.954 0 0010 1.944 11.954 11.954 0 0017.834 5c.11.65.166 1.32.166 2.001 0 5.225-3.34 9.67-8 11.317C5.34 16.67 2 12.225 2 7c0-.682.057-1.35.166-2.001zm11.541 3.708a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z"
+                  clip-rule="evenodd"
+                />
+              </svg>
+              <span>Administrator</span>
+            </button>
+          </div>
+
+          <!-- Accessible fallback select -->
+          <select
+            class="sr-only"
+            [value]="selectedVal()"
+            (change)="setAuthType($any($event.currentTarget).value)"
+            aria-hidden="true"
+            tabindex="-1"
+          >
+            <option value="Esec">ESEC Login</option>
+            <option value="Ad">Ad Login</option>
+            <option value="Admin">Admin Login</option>
+          </select>
+        </div>
+
+        <!-- Form Fields -->
+        <div class="auth-form">
+          <!-- User ID / Email Input -->
+          <div class="form-group">
+            <label class="form-label" for="userIdInput">
+              <span>User ID / Corporate Email</span>
+              @if (selectedVal() === 'Admin') {
+                <span class="field-badge">Admin Mode</span>
+              }
+            </label>
+            <div class="input-wrapper" [class.readonly]="selectedVal() === 'Admin'">
+              <div class="input-icon">
+                <svg viewBox="0 0 20 20" fill="currentColor">
+                  <path
+                    fill-rule="evenodd"
+                    d="M10 9a3 3 0 100-6 3 3 0 000 6zm-7 9a7 7 0 1114 0H3z"
+                    clip-rule="evenodd"
+                  />
+                </svg>
+              </div>
+              <input
+                id="userIdInput"
+                type="text"
+                class="form-control"
+                [value]="selectedVal() === 'Admin' ? 'admin' : login_ID()"
+                (input)="login_ID.set($any($event.currentTarget).value)"
+                (keyup.enter)="checkLogin()"
+                [readonly]="selectedVal() === 'Admin'"
+                [placeholder]="
+                  selectedVal() === 'Admin'
+                    ? 'admin'
+                    : 'e.g. webtest123 or user@nibanasolutions.com'
+                "
+                autocomplete="username"
+              />
+            </div>
+          </div>
+
+          <!-- Password Input -->
+          <div class="form-group">
+            <div class="label-row">
+              <label class="form-label" for="passwordInput">Password</label>
+            </div>
+            <div class="input-wrapper">
+              <div class="input-icon">
+                <svg viewBox="0 0 20 20" fill="currentColor">
+                  <path
+                    fill-rule="evenodd"
+                    d="M5 9V7a5 5 0 0110 0v2a2 2 0 012 2v5a2 2 0 01-2 2H5a2 2 0 01-2-2v-5a2 2 0 012-2zm8-2v2H7V7a3 3 0 016 0z"
+                    clip-rule="evenodd"
+                  />
+                </svg>
+              </div>
+              <input
+                id="passwordInput"
+                [type]="showPassword ? 'text' : 'password'"
+                class="form-control"
+                [value]="Password()"
+                (input)="Password.set($any($event.currentTarget).value)"
+                (keyup.enter)="checkLogin()"
+                placeholder="Enter your account password"
+                autocomplete="current-password"
+              />
+              <button
+                type="button"
+                class="toggle-password-btn"
+                (click)="togglePassword()"
+                [attr.aria-label]="showPassword ? 'Hide password' : 'Show password'"
+                title="Toggle password visibility"
+              >
+                @if (showPassword) {
+                  <svg viewBox="0 0 20 20" fill="currentColor">
+                    <path
+                      fill-rule="evenodd"
+                      d="M3.707 2.293a1 1 0 00-1.414 1.414l14 14a1 1 0 001.414-1.414l-1.473-1.473A10.014 10.014 0 0019.542 10C18.268 5.943 14.478 3 10 3a9.958 9.958 0 00-4.512 1.074l-1.78-1.781zm4.261 4.26l1.514 1.515a2.003 2.003 0 012.45 2.45l1.514 1.514a4 4 0 00-5.478-5.478z"
+                      clip-rule="evenodd"
+                    />
+                    <path
+                      d="M12.454 16.697L9.75 13.992a4 4 0 01-3.742-3.741L2.335 6.578A9.98 9.98 0 00.458 10c1.274 4.057 5.065 7 9.542 7 .847 0 1.669-.105 2.454-.303z"
+                    />
+                  </svg>
+                } @else {
+                  <svg viewBox="0 0 20 20" fill="currentColor">
+                    <path d="M10 12a2 2 0 100-4 2 2 0 000 4z" />
+                    <path
+                      fill-rule="evenodd"
+                      d="M.458 10C1.732 5.943 5.522 3 10 3s8.268 2.943 9.542 7c-1.274 4.057-5.064 7-9.542 7S1.732 14.057.458 10zM14 10a4 4 0 11-8 0 4 4 0 018 0z"
+                      clip-rule="evenodd"
+                    />
+                  </svg>
+                }
+              </button>
+            </div>
+          </div>
+
+          <!-- Submit Button -->
+          <div class="submit-action">
+            <button
+              type="button"
+              class="btn-primary-login"
+              (click)="checkLogin()"
+              [disabled]="isLoading()"
+            >
+              @if (isLoading()) {
+                <span class="spinner"></span>
+                <span>Signing in...</span>
+              } @else {
+                <span>Sign In to ESEC</span>
+                <svg class="btn-arrow" viewBox="0 0 20 20" fill="currentColor">
+                  <path
+                    fill-rule="evenodd"
+                    d="M10.293 3.293a1 1 0 011.414 0l6 6a1 1 0 010 1.414l-6 6a1 1 0 01-1.414-1.414L14.586 11H3a1 1 0 110-2h11.586l-4.293-4.293a1 1 0 010-1.414z"
+                    clip-rule="evenodd"
+                  />
+                </svg>
+              }
+            </button>
+          </div>
+        </div>
+
+        <!-- Security Badge & Footer -->
+        <div class="auth-security-footer">
+          <div class="security-tag">
+            <svg class="shield-icon" viewBox="0 0 20 20" fill="currentColor">
+              <path
+                fill-rule="evenodd"
+                d="M2.166 4.999A11.954 11.954 0 0010 1.944 11.954 11.954 0 0017.834 5c.11.65.166 1.32.166 2.001 0 5.225-3.34 9.67-8 11.317C5.34 16.67 2 12.225 2 7c0-.682.057-1.35.166-2.001zm11.541 3.708a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z"
+                clip-rule="evenodd"
+              />
+            </svg>
+            <span>256-bit TLS Encrypted • Active Directory Ready</span>
+          </div>
+          <div class="support-hint">Need assistance? Contact your system administrator.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+<div class="firstLoad">
+  <highcharts-chart [options]="chartOptions"></highcharts-chart>
+</div>

@@ -1,0 +1,17 @@
+<div class="main-container">
+  @if (isLoading()) {
+    <div class="connecting">Connecting to ESEC.</div>
+  } @else {
+    @if (!gbl.isUserValid()) {
+      <app-login></app-login>
+    }
+
+    @defer (when gbl.isUserValid() && gbl.isAccessValid(); prefetch on idle) {
+      @if (gbl.isUserValid() && gbl.isAccessValid()) {
+        <app-default-layout></app-default-layout>
+      }
+    } @error {
+      <p>Failed to load the UI.</p>
+    }
+  }
+</div>

@@ -1,0 +1,25 @@
+<div class="container">
+  <app-filter-bar
+    [toggleGroups]="filterGroups()"
+    [showWorkingDays]="true"
+    [workingDays]="workingDays()"
+    (workingDaysToggle)="workingDays.set($event)"
+    breadcrumb="Summary: Matlab: 27005@MSILENGSA@LIC02: MATLAB_Report_Gen"
+  ></app-filter-bar>
+  <div class="content-section" style="display: flex">
+    <div class="charts">
+      <highcharts-chart [options]="chartOption30()" [oneToOne]="true"></highcharts-chart
+      ><highcharts-chart [options]="chartOptionWeek()" [oneToOne]="true"></highcharts-chart
+      ><highcharts-chart [options]="chartOptionMonth()" [oneToOne]="true"></highcharts-chart
+      ><highcharts-chart [options]="chartOptionYear()" [oneToOne]="true"></highcharts-chart>
+    </div>
+    <div class="grid">
+      <ag-grid-angular
+        class="ag-theme-balham"
+        [rowData]="rowData()"
+        [columnDefs]="colDefs()"
+        style="width: 100%; height: 100%"
+      ></ag-grid-angular>
+    </div>
+  </div>
+</div>

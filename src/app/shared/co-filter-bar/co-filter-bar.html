@@ -1,0 +1,11 @@
+<div class="main" (mousedown)="gbl.mouseDown($event)">
+  <div class="co-toolbar">
+    @for (tab of visibleTabs(); track tab) {
+      <button class="co-tab-item" [class.active]="gbl.selectedCoFilter() === tab" (click)="selectTab(tab)">
+        {{ tab }}
+      </button>
+    }
+    |
+  </div>
+  <div class="handle">- ::</div>
+</div>

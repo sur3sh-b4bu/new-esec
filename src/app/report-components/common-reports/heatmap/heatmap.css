@@ -1,0 +1,141 @@
+:host {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  width: 100%;
+  overflow: hidden;
+  box-sizing: border-box;
+  background-color: #ffffff;
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+}
+
+.heatmap-container {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  width: 100%;
+  box-sizing: border-box;
+  overflow: hidden;
+  background-color: #ffffff;
+}
+
+.badge {
+  font-size: 11px;
+  font-weight: 600;
+  padding: 2px 8px;
+  border-radius: 3px;
+  white-space: nowrap;
+  user-select: none;
+}
+
+.badge.holiday {
+  background-color: #fecdd3;
+  color: #be123c;
+  border: 1px solid #fda4af;
+}
+
+.legend-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 5px 14px;
+  background-color: #ffffff;
+  border-bottom: 1px solid #cbd5e1;
+  flex-shrink: 0;
+}
+
+.legend-group {
+  display: flex;
+  align-items: center;
+  gap: 3px;
+}
+
+.legend-pill {
+  padding: 2px 7px;
+  font-size: 10.5px;
+  font-weight: 600;
+  border-radius: 3px;
+  border: 1px solid transparent;
+  user-select: none;
+  cursor: pointer;
+  font-family: inherit;
+  transition: opacity 0.15s ease;
+}
+
+.legend-pill.off {
+  opacity: 0.35;
+  text-decoration: line-through;
+}
+
+.legend-pill.c-0-50 {
+  background-color: #7dd3fc;
+  color: #0369a1;
+  border-color: #38bdf8;
+}
+
+.legend-pill.c-50-60 {
+  background-color: #38bdf8;
+  color: #0c4a6e;
+  border-color: #0284c7;
+}
+
+.legend-pill.c-60-70 {
+  background-color: #86efac;
+  color: #166534;
+  border-color: #4ade80;
+}
+
+.legend-pill.c-70-80 {
+  background-color: #fef08a;
+  color: #854d0e;
+  border-color: #fde047;
+}
+
+.legend-pill.c-80-90 {
+  background-color: #fed7aa;
+  color: #9a3412;
+  border-color: #fb923c;
+}
+
+.legend-pill.c-90-99 {
+  background-color: #fca5a5;
+  color: #991b1b;
+  border-color: #f87171;
+}
+
+.legend-pill.c-100 {
+  background-color: #dc2626;
+  color: #ffffff;
+  border-color: #b91c1c;
+}
+
+.sort-hint {
+  font-size: 11px;
+  color: #dc2626;
+  font-weight: 500;
+  user-select: none;
+}
+
+ag-grid-angular {
+  flex: 1;
+  min-height: 0;
+  width: 100%;
+}
+
+:host ::ng-deep .hm-cell {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  line-height: 1.25;
+}
+
+:host ::ng-deep .hm-top {
+  font-size: 11px;
+  font-weight: 500;
+}
+
+:host ::ng-deep .hm-pct {
+  font-size: 10.5px;
+  opacity: 0.9;
+}

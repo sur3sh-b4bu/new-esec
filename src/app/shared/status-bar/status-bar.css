@@ -1,0 +1,153 @@
+:host {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.status-bar-container {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  height: 100%;
+  width: 100%;
+  padding: 0 10px;
+  background-color: #ffffff;
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+  font-size: 11px;
+  color: #334155;
+  white-space: nowrap;
+  box-sizing: border-box;
+}
+
+.status-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  user-select: none;
+}
+
+.range-item {
+  border-bottom: 1.5px solid #64748b;
+  padding: 0 2px 1px 2px;
+  position: relative;
+}
+
+.status-select {
+  border: none;
+  background: transparent;
+  font-size: 11px;
+  font-weight: 500;
+  color: #1e293b;
+  outline: none;
+  cursor: pointer;
+  padding-right: 14px;
+  -webkit-appearance: none;
+  -moz-appearance: none;
+  appearance: none;
+  font-family: inherit;
+}
+
+.range-arrow {
+  position: absolute;
+  right: 0;
+  top: 50%;
+  transform: translateY(-55%);
+  font-size: 8px;
+  color: #334155;
+  pointer-events: none;
+}
+
+.date-item {
+  position: relative;
+  border-bottom: 1px solid transparent;
+  transition: border-color 0.15s ease;
+}
+
+.date-inp {
+  height: 20px;
+  border: 1px solid transparent;
+  border-radius: 4px;
+  background: transparent;
+  font-family: inherit;
+  font-size: 11px;
+  font-weight: 500;
+  color: #1e293b;
+  outline: none;
+  cursor: pointer;
+  padding: 0 4px;
+  transition: all 0.15s ease;
+}
+
+.date-inp::-webkit-calendar-picker-indicator {
+  cursor: pointer;
+  opacity: 0.5;
+  transition: opacity 0.15s ease;
+  padding: 0;
+  margin: 0;
+  width: 12px;
+  height: 12px;
+}
+
+.date-inp::-webkit-calendar-picker-indicator:hover {
+  opacity: 1;
+}
+
+.date-inp:hover {
+  background-color: #f1f5f9;
+  border-color: #cbd5e1;
+}
+
+.date-inp:focus {
+  background-color: #ffffff;
+  border-color: #0284c7;
+  box-shadow: 0 0 0 1.5px rgba(2, 132, 199, 0.2);
+}
+
+.status-img-icon {
+  width: 14px;
+  height: 14px;
+  object-fit: contain;
+  display: block;
+  flex-shrink: 0;
+}
+
+.status-text {
+  font-size: 11px;
+  font-weight: 500;
+  color: #334155;
+  letter-spacing: 0.1px;
+}
+
+.param-badge-btn {
+  height: 19px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0 10px;
+  background: #0284c7;
+  color: #ffffff;
+  border: none;
+  border-radius: 3px;
+  font-size: 10.5px;
+  font-weight: 600;
+  cursor: pointer;
+  box-shadow: 0 1px 2px rgba(2, 132, 199, 0.25);
+  transition: all 0.15s ease;
+  font-family: inherit;
+  line-height: 1;
+}
+
+.param-badge-btn:hover {
+  background: #0369a1;
+  transform: translateY(-0.5px);
+  box-shadow: 0 2px 4px rgba(2, 132, 199, 0.35);
+}
+
+.param-badge-btn:active {
+  transform: translateY(0);
+}
+
+.refresh-item {
+  gap: 6px;
+}
+

@@ -1,0 +1,315 @@
+:host {
+  display: block;
+  width: 100%;
+}
+
+.toolbar-container {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  padding: 7px 6px;
+  background-color: #fff;
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+  font-size: 11px;
+  color: #1e293b;
+  white-space: nowrap;
+  overflow-x: auto;
+  border-bottom: 1px solid gray;
+  scrollbar-width: none;
+  box-sizing: border-box;
+}
+
+.filter-card {
+  height: 24px;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 0 6px;
+  background-color: #ffffff;
+  border: 1px solid #bcc7d3;
+  border-radius: 4px;
+  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
+  box-sizing: border-box;
+  flex-shrink: 0;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.filter-card:hover {
+  border-color: #94a3b8;
+}
+
+.toolbar-divider {
+  width: 1px;
+  height: 18px;
+  background-color: #cbd5e1;
+  margin: 0 1px;
+  flex-shrink: 0;
+}
+
+.button-group {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  background-color: #ffffff;
+  border: 1px solid #cbd5e1;
+  border-radius: 4px;
+  padding: 1px;
+  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
+  flex-shrink: 0;
+  contain: layout paint;
+}
+
+.icon-btn {
+  width: 22px;
+  height: 20px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: transparent;
+  border: none;
+  border-radius: 3px;
+  cursor: pointer;
+  padding: 0;
+  position: relative;
+  transition: background-color 0.15s ease;
+}
+
+.icon-btn:hover {
+  background-color: #f1f5f9;
+}
+
+.icon-btn.active {
+  background-color: #2563eb;
+}
+
+.icon-btn.active .toolbar-btn-icon {
+  filter: brightness(0) invert(1);
+}
+
+.toolbar-btn-icon {
+  width: 22px;
+  height: 22px;
+  object-fit: contain;
+  display: block;
+  image-rendering: -webkit-optimize-contrast;
+}
+
+.filter-box {
+  width: 110px;
+  height: 100%;
+  border: none;
+  outline: none;
+  background: transparent;
+  font-size: 11px;
+  color: #334155;
+  padding: 0;
+  font-family: inherit;
+}
+
+.filter-box::placeholder {
+  color: #64748b;
+  font-style: normal;
+}
+
+.card-label {
+  font-size: 10px;
+  font-weight: 700;
+  color: #334155;
+  letter-spacing: 0.3px;
+  user-select: none;
+}
+
+.clean-select {
+  height: 100%;
+  border: none;
+  background: transparent;
+  font-size: 11px;
+  font-weight: 600;
+  color: #334155;
+  outline: none;
+  cursor: pointer;
+  padding: 0 2px;
+  font-family: inherit;
+}
+
+.clean-select:focus {
+  color: #0284c7;
+}
+
+.feature-card {
+  position: relative;
+}
+
+.toggle-card {
+  cursor: pointer;
+  user-select: none;
+  font-size: 11px;
+  font-weight: 500;
+  color: #475569;
+}
+
+.toggle-card:not(.band-card).active {
+  background-color: #eff6ff;
+  border-color: #93c5fd;
+  color: #1d4ed8;
+  font-weight: 600;
+}
+
+.band-card {
+  padding: 0 7px;
+  background-color: #ffffff;
+}
+
+.band-card.green-card {
+  border-color: #00d48d;
+  background-color: #e7fff6;
+}
+
+.band-card.yellow-card {
+  border-color: #db8b00;
+  background-color: #fff6e8;
+}
+
+.band-card.red-card {
+  border-color: #ff0000;
+  background-color: #ffefef;
+}
+
+.band-card:not(.active) {
+  opacity: 0.45;
+  border-color: #cbd5e1;
+  background-color: #f8fafc;
+}
+
+.band-text {
+  color: #334155;
+  font-weight: 500;
+}
+
+.toggle-group {
+  gap: 3px;
+  padding: 0 4px 0 6px;
+}
+
+.toggle-item {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 18px;
+  padding: 0 7px;
+  border: 1px solid transparent;
+  border-radius: 3px;
+  font-size: 11px;
+  font-weight: 500;
+  color: #475569;
+  cursor: pointer;
+  user-select: none;
+  transition: all 0.15s ease-in-out;
+}
+
+.toggle-item:hover:not(.active) {
+  background-color: #f1f5f9;
+  color: #0f172a;
+}
+
+.toggle-item.active {
+  background-color: #eff6ff;
+  border-color: #93c5fd;
+  color: #1d4ed8;
+  font-weight: 600;
+}
+
+.band-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  display: inline-block;
+  flex-shrink: 0;
+  box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.08);
+}
+
+.green-dot {
+  background-color: #10b981;
+}
+
+.orange-dot {
+  background-color: #f59e0b;
+}
+
+.red-dot {
+  background-color: #ef4444;
+}
+
+.breadcrumb-text {
+  flex: 1;
+  min-width: 0;
+  font-size: 11px;
+  font-weight: 500;
+  color: #475569;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  padding: 0 6px;
+}
+
+.rowcount {
+  margin-left: auto;
+  font-size: 11px;
+  color: #334155;
+  padding-left: 8px;
+  flex-shrink: 0;
+}
+
+.rowcount strong {
+  color: #334155;
+  font-weight: 700;
+}
+
+.bar-box .label-title {
+  font-weight: 600;
+  color: #475569;
+  padding: 0 4px;
+  user-select: none;
+}
+
+.share-btn {
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background-color: #334155;
+  color: #ffffff;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  font-size: 12px;
+  font-weight: bold;
+  flex-shrink: 0;
+  user-select: none;
+  transition: background-color 0.15s ease;
+}
+
+.share-btn:hover {
+  background-color: #1e293b;
+}
+
+.bar-box .item.dp { color: #0000d6; }
+.bar-box .item.da { color: #0284c7; }
+.bar-box .item.dpm { color: #c026d3; }
+.bar-box .item.dam { color: #0d9488; }
+.bar-box .item.wp { color: #ea580c; }
+.bar-box .item.wa { color: #d97706; }
+.bar-box .item.wpm { color: #78350f; }
+.bar-box .item.wam { color: #65a30d; }
+.bar-box .item.issued { color: #7e22ce; }
+
+.bar-box .item.dp.active { background-color: #eff6ff; border-color: #93c5fd; color: #0000d6; }
+.bar-box .item.da.active { background-color: #f0f9ff; border-color: #7dd3fc; color: #0284c7; }
+.bar-box .item.dpm.active { background-color: #fdf4ff; border-color: #f0abfc; color: #c026d3; }
+.bar-box .item.dam.active { background-color: #f0fdfa; border-color: #5eead4; color: #0d9488; }
+.bar-box .item.wp.active { background-color: #fff7ed; border-color: #fed7aa; color: #ea580c; }
+.bar-box .item.wa.active { background-color: #fffbeb; border-color: #fde68a; color: #d97706; }
+.bar-box .item.wpm.active { background-color: #fefce8; border-color: #fef08a; color: #78350f; }
+.bar-box .item.wam.active { background-color: #f7fee7; border-color: #d9f99d; color: #65a30d; }
+.bar-box .item.issued.active { background-color: #faf5ff; border-color: #d8b4fe; color: #7e22ce; }
+

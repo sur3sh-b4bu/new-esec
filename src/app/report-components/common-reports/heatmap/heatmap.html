@@ -1,0 +1,30 @@
+<div class="heatmap-container">
+  <app-filter-bar [toggleGroups]="filterGroups()" [breadcrumb]="breadcrumb()" [showShare]="true">
+    <div filter-right class="badge holiday">Holiday</div>
+  </app-filter-bar>
+
+  <div class="legend-bar">
+    <div class="legend-group">
+      @for (b of bands; track b.label; let i = $index) {
+        <button
+          type="button"
+          class="legend-pill"
+          [class]="b.cls"
+          [class.off]="hiddenBands().has(i)"
+          (click)="toggleBand(i)"
+        >
+          {{ b.label }}
+        </button>
+      }
+    </div>
+    <div class="sort-hint">Click on the Date column to sort</div>
+  </div>
+
+  <ag-grid-angular
+    class="ag-theme-balham"
+    [gridOptions]="gridOptions"
+    [rowData]="sortedRows()"
+    [columnDefs]="colDefs"
+    (gridReady)="gridApi.set($event.api)"
+  ></ag-grid-angular>
+</div>
