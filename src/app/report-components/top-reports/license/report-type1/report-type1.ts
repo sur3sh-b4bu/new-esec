@@ -1,17 +1,14 @@
-import { ChangeDetectionStrategy, Component, computed, inject, OnInit, signal } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  computed,
+  inject,
+  OnInit,
+  signal,
+} from '@angular/core';
 import { ApiService } from '@app/core/service/api.service';
 import { Gblfunction, TAB_ID } from '@app/core/service/gblfunction.service';
-import { Borrow } from '@app/report-components/common-reports/borrow/borrow';
-import { CheckoutUsers } from '@app/report-components/common-reports/checkout-users/checkout-users';
-import { Date as DateReport } from '@app/report-components/common-reports/date/date';
-import { Denial } from '@app/report-components/common-reports/denial/denial';
-import { History } from '@app/report-components/common-reports/history/history';
-import { LongDuration } from '@app/report-components/common-reports/long-duration/long-duration';
-import { Month } from '@app/report-components/common-reports/month/month';
-import { Summary } from '@app/report-components/common-reports/summary/summary';
-import { Usage } from '@app/report-components/common-reports/usage/usage';
-import { UtilAndHours } from '@app/report-components/common-reports/util-and-hours/util-and-hours';
-import { Utilization } from '@app/report-components/common-reports/utilization/utilization';
+import { LoadGrid } from './load-grid/load-grid';
 
 export type ReportType1View =
   | ''
@@ -32,19 +29,7 @@ export type ReportType1View =
 @Component({
   selector: 'app-report-type1',
   standalone: true,
-  imports: [
-    Summary,
-    Utilization,
-    DateReport,
-    Month,
-    History,
-    Usage,
-    UtilAndHours,
-    CheckoutUsers,
-    LongDuration,
-    Denial,
-    Borrow,
-  ],
+  imports: [LoadGrid],
   templateUrl: './report-type1.html',
   styleUrl: './report-type1.css',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -54,22 +39,28 @@ export class ReportType1 implements OnInit {
   public gbl = inject(Gblfunction);
   private readonly tabId = inject(TAB_ID, { optional: true }) ?? this.gbl.currenttab()?.Id;
 
-  public dropdownData = signal<any[]>([]);
+  private availableRows = signal<any[]>([]);
+  private templateKeys = signal<Set<string> | null>(null);
+  private rowKey(r: any) {
+    return JSON.stringify([r.sw, r.server, r.lic, r.lic_name]);
+  }
+  public dropdownData = computed(() => {
+    const keys = this.templateKeys();
+    return keys ? this.availableRows().filter(r => keys.has(this.rowKey(r))) : this.availableRows();
+  });
   public templates = signal<any[]>([]);
   public selectedSessionNo = signal<string>('');
   public sessionName = signal<string>('');
   public showLoadDropdown = signal<boolean>(false);
 
   public isPanelCollapsed = signal<boolean>(false);
-  public selectedMenu = signal<ReportType1View>('');
+  public selectedMenu = signal<{name: ReportType1View, time: number}>({name: '', time: 0});
   public statusMessage = signal<string>('');
 
-  // Search filters inside the 3 cascading boxes
   public swSearch = signal<string>('');
   public serverSearch = signal<string>('');
   public featureSearch = signal<string>('');
 
-  // Selected values inside Software -> Server -> Feature
   public selectedSoftwares = signal<string[]>([]);
   public selectedServers = signal<string[]>([]);
   public selectedFeatures = signal<string[]>([]);
@@ -89,36 +80,42 @@ export class ReportType1 implements OnInit {
     { name: 'Denial', id: 'id_rpt1_Denial' },
     { name: 'Borrow', id: 'id_rpt1_Borrow' },
   ];
+  
+  private uniq(vals: string[]): string[] {
+    return [...new Set(vals.filter(Boolean))].sort();
+  }
 
-  // 1. Software list (unique values)
+  private rowFeature(r: any): string {
+    return String(r?.lic_name || r?.lic || '');
+  }
+
   public readonly softwareList = computed(() => {
     const q = this.swSearch().trim().toLowerCase();
-    const list = [...new Set(this.dropdownData().map((r) => String(r?.sw ?? '')).filter(Boolean))].sort();
-    return q ? list.filter((s) => s.toLowerCase().includes(q)) : list;
+    const list = this.uniq(this.dropdownData().map((r) => String(r?.sw ?? '')));
+    const selected = this.selectedSoftwares();
+    const ramaining = list.filter((s) => !selected.includes(s));
+    const final = [...selected, ...ramaining];
+    return q ? final.filter((s) => s.toLowerCase().includes(q)) : final;
   });
 
-  // 2. Server list filtered by selected Softwares
   public readonly serverList = computed(() => {
-    const swSel = new Set(this.selectedSoftwares());
     const q = this.serverSearch().trim().toLowerCase();
-    const rows = swSel.size ? this.dropdownData().filter((r) => swSel.has(r.sw)) : this.dropdownData();
-    const list = [...new Set(rows.map((r) => String(r?.server ?? '')).filter(Boolean))].sort();
-    return q ? list.filter((s) => s.toLowerCase().includes(q)) : list;
+    const list = this.uniq(this.dropdownData().map((r) => String(r?.server ?? '')));
+    const selected = this.selectedServers();
+    const ramaining = list.filter((s) => !selected.includes(s));
+    const final = [...selected, ...ramaining];
+    return q ? final.filter((s) => s.toLowerCase().includes(q)) : final;
   });
 
-  // 3. Feature list filtered by selected Softwares + Servers
   public readonly featureList = computed(() => {
-    const swSel = new Set(this.selectedSoftwares());
-    const svrSel = new Set(this.selectedServers());
     const q = this.featureSearch().trim().toLowerCase();
-    const rows = this.dropdownData().filter(
-      (r) => (!swSel.size || swSel.has(r.sw)) && (!svrSel.size || svrSel.has(r.server)),
-    );
-    const list = [...new Set(rows.map((r) => String(r?.lic_name || r?.lic || '')).filter(Boolean))].sort();
-    return q ? list.filter((f) => f.toLowerCase().includes(q)) : list;
+    const list = this.uniq(this.dropdownData().map((r) => this.rowFeature(r)));
+    const selected = this.selectedFeatures();
+    const ramaining = list.filter((s) => !selected.includes(s));
+    const final = [...selected, ...ramaining];
+    return q ? final.filter((f) => f.toLowerCase().includes(q)) : final;
   });
 
-  // Selected rows matching current Software / Server / Feature picks
   public readonly selectedParamRows = computed(() => {
     const swSel = new Set(this.selectedSoftwares());
     const svrSel = new Set(this.selectedServers());
@@ -133,7 +130,7 @@ export class ReportType1 implements OnInit {
     );
   });
 
-  public readonly canSelectReport = computed(() => this.selectedFeatures().length > 0);
+  public readonly canSelectReport = computed(() => this.selectedParamRows().length > 0);
 
   ngOnInit() {
     this.initProcess();
@@ -143,7 +140,7 @@ export class ReportType1 implements OnInit {
   initProcess() {
     const args = { sql: 'call esms_m.r_report_view_1_select_parameters();' };
     this.api.httpPost('post_view_call', args).subscribe((res: any) => {
-      this.dropdownData.set(res['message'] || []);
+      this.availableRows.set(Array.isArray(res.message) ? res.message : []);
     });
   }
 
@@ -156,38 +153,74 @@ export class ReportType1 implements OnInit {
   }
 
   toggleItem(sig: { update: (fn: (v: string[]) => string[]) => void }, value: string) {
-    sig.update((curr) => (curr.includes(value) ? curr.filter((v) => v !== value) : [...curr, value]));
+    sig.update((curr) =>
+      curr.includes(value) ? curr.filter((v) => v !== value) : [...curr, value],
+    );
   }
 
   toggleAll(sig: { (): string[]; set: (v: string[]) => void }, visibleItems: string[]) {
     const allSelected = visibleItems.length > 0 && visibleItems.every((v) => sig().includes(v));
-    sig.set(allSelected ? [] : [...visibleItems]);
-    this.pruneCascade();
-    this.syncSelectedToTab();
+    sig.set(allSelected ? sig().filter(v => !visibleItems.includes(v)) : [...new Set([...sig(), ...visibleItems])]);
+    if (sig === this.selectedSoftwares) this.cascadeFromSoftwares();
+    else if (sig === this.selectedServers) this.cascadeFromServers();
+    else this.cascadeFromFeatures();
   }
 
   toggleSoftware(sw: string) {
     this.toggleItem(this.selectedSoftwares, sw);
-    this.pruneCascade();
-    this.syncSelectedToTab();
+    this.cascadeFromSoftwares();
   }
 
   toggleServer(svr: string) {
     this.toggleItem(this.selectedServers, svr);
-    this.pruneCascade();
-    this.syncSelectedToTab();
+    this.cascadeFromServers();
   }
 
   toggleFeature(ftr: string) {
     this.toggleItem(this.selectedFeatures, ftr);
+    this.cascadeFromFeatures();
+  }
+
+  private cascadeFromSoftwares() {
+    const swSel = new Set(this.selectedSoftwares());
+    if (!swSel.size) {
+      this.selectedServers.set([]);
+      this.selectedFeatures.set([]);
+      this.selectedMenu.set({name: '', time: 0});
+      return;
+    }
+    const rows = this.dropdownData().filter((r) => swSel.has(String(r?.sw ?? '')));
+    this.selectedServers.set(this.uniq(rows.map((r) => String(r?.server ?? ''))));
+    this.selectedFeatures.set(this.uniq(rows.map((r) => this.rowFeature(r))));
     this.syncSelectedToTab();
   }
 
-  private pruneCascade() {
-    const validServers = new Set(this.serverList());
-    this.selectedServers.update((s) => s.filter((v) => validServers.has(v)));
-    const validFeatures = new Set(this.featureList());
-    this.selectedFeatures.update((f) => f.filter((v) => validFeatures.has(v)));
+  private cascadeFromServers() {
+    const svrSel = new Set(this.selectedServers());
+    if (!svrSel.size) {
+      this.selectedSoftwares.set([]);
+      this.selectedFeatures.set([]);
+      this.selectedMenu.set({name: '', time: 0});
+      return;
+    }
+    const rows = this.dropdownData().filter((r) => svrSel.has(String(r?.server ?? '')));
+    this.selectedSoftwares.set(this.uniq(rows.map((r) => String(r?.sw ?? ''))));
+    this.selectedFeatures.set(this.uniq(rows.map((r) => this.rowFeature(r))));
+    this.syncSelectedToTab();
+  }
+
+  private cascadeFromFeatures() {
+    const ftrSel = new Set(this.selectedFeatures());
+    if (!ftrSel.size) {
+      this.selectedSoftwares.set([]);
+      this.selectedServers.set([]);
+      this.selectedMenu.set({name: '', time: 0});
+      return;
+    }
+    const rows = this.dropdownData().filter((r) => ftrSel.has(this.rowFeature(r)));
+    this.selectedSoftwares.set(this.uniq(rows.map((r) => String(r?.sw ?? ''))));
+    this.selectedServers.set(this.uniq(rows.map((r) => String(r?.server ?? ''))));
+    this.syncSelectedToTab();
   }
 
   private syncSelectedToTab() {
@@ -201,7 +234,9 @@ export class ReportType1 implements OnInit {
     this.gbl.feature.set(ftr);
     if (this.tabId !== undefined) {
       this.gbl.tabarr.update((tabs) =>
-        tabs.map((t) => (t.Id === this.tabId ? { ...t, software: sw, server: svr, feature: ftr } : t)),
+        tabs.map((t) =>
+          t.Id === this.tabId ? { ...t, software: sw, server: svr, feature: ftr } : t,
+        ),
       );
       const curr = this.gbl.currenttab();
       if (curr?.Id === this.tabId) {
@@ -215,20 +250,30 @@ export class ReportType1 implements OnInit {
     this.showLoadDropdown.set(false);
     const match = this.templates().find((t) => String(t.no) === no);
     if (match) this.sessionName.set(match.session || '');
-    if (!no) return;
+    if (!no) return this.clearAll();
 
     const args = { sql: `call esms_m.r_report_view_1_load_1('${this.gbl.esc(no)}');` };
     this.api.httpPost('post_view_call', args).subscribe((res: any) => {
       const msg = res['message'] || [];
       if (!msg.length || !msg[0]['output']) return;
 
-      const saved = JSON.parse(msg[0]['output']) as any[];
-      this.selectedSoftwares.set([...new Set(saved.map((r) => r.sw).filter(Boolean))]);
-      this.selectedServers.set([...new Set(saved.map((r) => r.server).filter(Boolean))]);
-      this.selectedFeatures.set([...new Set(saved.map((r) => r.lic_name || r.lic).filter(Boolean))]);
+      if (this.selectedSessionNo() !== no) return;
+      let saved: any[];
+      try {
+        saved = JSON.parse(msg[0].output);
+        if (!Array.isArray(saved) || saved.some(r => !r)) throw new Error();
+      } catch {
+        this.statusMessage.set('Invalid session data');
+        return;
+      }
+      this.templateKeys.set(new Set(saved.map(r => this.rowKey(r))));
+      const rows = this.dropdownData();
+      this.selectedSoftwares.set(this.uniq(rows.map(r => r.sw)));
+      this.selectedServers.set(this.uniq(rows.map(r => r.server)));
+      this.selectedFeatures.set(this.uniq(rows.map(r => this.rowFeature(r))));
       this.syncSelectedToTab();
-      this.selectedMenu.set('');
-      this.statusMessage.set(`Loaded template (${saved.length})`);
+      this.selectedMenu.set({name: '', time: 0});
+      this.statusMessage.set(`Loaded template (${rows.length})`);
     });
   }
 
@@ -243,12 +288,15 @@ export class ReportType1 implements OnInit {
       sql: `call esms_m.r_report_view_1_save('${user}', '${this.gbl.esc(name)}', '${range}|${range}', '${payload}');`,
     };
     this.api.httpPost('post_insert_update', args).subscribe((res: any) => {
-      this.statusMessage.set(res['status'] === 'PASS' ? 'Data Saved' : res['message'] || 'Save failed');
+      this.statusMessage.set(
+        res['status'] === 'PASS' ? 'Data Saved' : res['message'] || 'Save failed',
+      );
       this.loadTemplates();
     });
   }
 
   clearAll() {
+    this.templateKeys.set(null);
     this.selectedSoftwares.set([]);
     this.selectedServers.set([]);
     this.selectedFeatures.set([]);
@@ -257,13 +305,17 @@ export class ReportType1 implements OnInit {
     this.featureSearch.set('');
     this.selectedSessionNo.set('');
     this.sessionName.set('');
-    this.selectedMenu.set('');
+    this.selectedMenu.set({ name: '', time: 0 });
     this.statusMessage.set('');
+    this.gbl.resetTabFilter(this.tabId);
   }
 
   selectReport(name: Exclude<ReportType1View, ''>) {
     if (!this.canSelectReport()) return;
+    if (this.selectedMenu().name !== name) {
+      this.gbl.resetTabFilter(this.tabId);
+    }
     this.syncSelectedToTab();
-    this.selectedMenu.set(name);
+    this.selectedMenu.set({ name, time: Date.now() });
   }
 }

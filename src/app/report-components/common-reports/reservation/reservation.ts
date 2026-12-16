@@ -38,20 +38,9 @@ export class Reservation {
   public displayLimit = signal<number>(20);
   public displayedCharts = computed(() => this.filteredRowData().slice(0, this.displayLimit()));
 
-  public filteredRowData = computed(() => {
-    const data = this.rowData();
-    const search = this.tabState().searchText?.trim().toLowerCase();
-
-    if (!search) {
-      return data;
-    }
-
-    return data.filter((item) =>
-      Object.values(item).some(
-        (val) => val !== null && val !== undefined && String(val).toLowerCase().includes(search),
-      ),
-    );
-  });
+  public filteredRowData = computed(() =>
+    this.gbl.filterGridRows(this.rowData(), this.tabState()),
+  );
 
   private isThrottled = false;
 
@@ -400,62 +389,6 @@ export class Reservation {
       if (api && api.getGridOption('quickFilterText') !== this.searchText()) {
         api.setGridOption('quickFilterText', this.searchText());
       }
-
-      const green = this.tabState().bandUnder60;
-      const orange = this.tabState().band60to80;
-      const red = this.tabState().bandOver80;
-      const colId = `p_${this.tabState().option}`;
-
-      let utilizationFilterModel: any = null;
-      if (green && !orange && !red) {
-        utilizationFilterModel = { filterType: 'number', type: 'lessThan', filter: 59.9 };
-      } else if (!green && orange && !red) {
-        utilizationFilterModel = {
-          filterType: 'number',
-          type: 'inRange',
-          filter: 60,
-          filterTo: 79.9,
-        };
-      } else if (!green && !orange && red) {
-        utilizationFilterModel = { filterType: 'number', type: 'greaterThanOrEqual', filter: 80 };
-      } else if (green && orange && !red) {
-        utilizationFilterModel = { filterType: 'number', type: 'lessThan', filter: 79.9 };
-      } else if (green && !orange && red) {
-        utilizationFilterModel = {
-          filterType: 'number',
-          operator: 'OR',
-          conditions: [
-            {
-              filterType: 'number',
-              type: 'lessThan',
-              filter: 59.9,
-            },
-            {
-              filterType: 'number',
-              type: 'greaterThanOrEqual',
-              filter: 80,
-            },
-          ],
-        };
-      } else if (!green && orange && red) {
-        utilizationFilterModel = { filterType: 'number', type: 'greaterThanOrEqual', filter: 60 };
-      } else if (green && orange && red) {
-        utilizationFilterModel = null;
-      } else if (!green && !orange && !red) {
-        utilizationFilterModel = {
-          filterType: 'number',
-          type: 'greaterThanOrEqual',
-          filter: 99999,
-        };
-      }
-
-      ['p_dp', 'p_da', 'p_dpm', 'p_dam', 'p_wp', 'p_wa', 'p_wpm', 'p_wam'].map((id) => {
-        this.gridApi()?.setColumnFilterModel(id, id === colId ? utilizationFilterModel : null);
-      });
-
-      // if (this.gbl.activeTabState().notExpired) {
-      //   this.gridApi()?.setColumnFilterModel('expiry', { filterType: 'set', values: ['Installed'] });
-      // }
     });
   }
 

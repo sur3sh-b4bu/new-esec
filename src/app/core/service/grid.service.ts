@@ -111,15 +111,24 @@ export function initAgGrid() {
 
   provideGlobalGridOptions({
     theme: myCustomBalhamTheme,
+    overlayLoadingTemplate:
+      '<div class="ag-overlay-loading-center" style="border:none;background:transparent;box-shadow:none;"><img src="assets/grid_loading.gif" alt="Loading..." style="height:90px;display:block;margin:0 auto;" /></div>',
+    overlayNoRowsTemplate:
+      '<span class="ag-overlay-no-rows-center">ESEC System does not have data for the given parameter</span>',
     animateRows: false,
     rowBuffer: 25,
     cellSelection: true,
     suppressAnimationFrame: true,
+    onRowDataUpdated: (event) => {
+      if (event.api.getDisplayedRowCount() > 0) {
+        event.api.setGridOption('loading', false);
+      }
+    },
     onModelUpdated: (event) => {
       const snoCols: any = event.api
         .getColumns()
         ?.filter((c) => c.getColDef().headerName == 'S.No');
-      snoCols.length ? event.api.refreshCells({ columns: snoCols, force: true }) : [];
+      snoCols?.length ? event.api.refreshCells({ columns: snoCols, force: true }) : [];
     },
     sideBar: {
       toolPanels: ['columns', 'filters'],

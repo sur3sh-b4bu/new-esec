@@ -41,7 +41,7 @@ export class DefaultLayout {
     initAgGrid();
     this.getmenu();
     this.loadTopMenu();
-    this.openTab('License', 'Organization');
+    this.openTab('License', 'Report Type 1');
   }
 
   loadDBMenu() {
@@ -397,7 +397,7 @@ export class DefaultLayout {
       },
       {
         MenuName: 'Admin',
-        ListName: [{ Name: '', Icon: '' }],
+        ListName: [{ Name: 'Access Control', Icon: '' }],
         MenuIcon: 'assets/images/menu-images/admin.png',
       },
     ]);

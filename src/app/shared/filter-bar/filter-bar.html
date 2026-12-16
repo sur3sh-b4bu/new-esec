@@ -1,24 +1,6 @@
 <div class="toolbar-container">
   <ng-content select="[filter-left]" />
 
-  @for (group of toggleGroups(); track $index) {
-    <div class="bar-box">
-      @if (group.title) {
-        <span class="label-title">{{ group.title }}</span>
-      }
-      @for (opt of group.options; track opt.label) {
-        <div
-          class="item"
-          [class]="opt.cls || ''"
-          [class.active]="opt.active"
-          (click)="opt.onClick()"
-        >
-          {{ opt.label }}
-        </div>
-      }
-    </div>
-  }
-
   @if (showViews()) {
     <div class="button-group">
       <button class="icon-btn" title="Dashboard View" (click)="gbl.updateActiveFilter('viewMode', 'dashboard')">
@@ -58,6 +40,24 @@
       />
     </div>
     <div class="toolbar-divider"></div>
+  }
+
+  @for (group of toggleGroups(); track $index) {
+    <div class="bar-box">
+      @if (group.title) {
+        <span class="label-title">{{ group.title }}</span>
+      }
+      @for (opt of group.options; track opt.label) {
+        <div
+          class="item"
+          [class]="opt.cls || ''"
+          [class.active]="opt.active"
+          (click)="opt.onClick()"
+        >
+          {{ opt.label }}
+        </div>
+      }
+    </div>
   }
 
   @if (showRange()) {

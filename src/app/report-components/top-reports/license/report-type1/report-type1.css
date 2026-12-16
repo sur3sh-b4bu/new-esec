@@ -30,15 +30,15 @@
   background-color: #ffffff;
   display: flex;
   flex-direction: column;
-  gap: 6px;
+  gap: 4px;
   padding: 6px;
   box-sizing: border-box;
   overflow: hidden;
 }
 
 .param-sidebar.collapsed {
-  width: 34px;
-  min-width: 34px;
+  width: 40px;
+  min-width: 40px;
   padding: 6px 4px;
 }
 
@@ -54,13 +54,20 @@
   font-weight: 600;
 }
 
+.expand-icon {
+  width: 12px;
+  height: 12px;
+  object-fit: contain;
+  transition: transform 0.25s ease;
+}
+
 .collapse-btn {
   width: 18px;
   height: 18px;
   border-radius: 50%;
   border: none;
-  background-color: #ef4444;
-  color: #ffffff;
+  background-color: #ffffff;
+  color: #000;
   font-size: 12px;
   line-height: 1;
   cursor: pointer;

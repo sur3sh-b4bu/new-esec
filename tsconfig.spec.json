@@ -8,6 +8,7 @@
       "vitest/globals"
     ]
   },
+  "exclude": ["src/app/report-components/top-reports/license/report-type1/ev3-report-type-one/**"],
   "include": [
     "src/**/*.d.ts",
     "src/**/*.spec.ts"

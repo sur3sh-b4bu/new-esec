@@ -10,7 +10,7 @@ import { ColDef, ColGroupDef, GridApi, GridReadyEvent } from 'ag-grid-community'
 import { AgGridAngular } from 'ag-grid-angular';
 import { ApiService } from '@app/core/service/api.service';
 import { Gblfunction, TAB_ID } from '@app/core/service/gblfunction.service';
-import { FilterBar } from '@app/shared/filter-bar/filter-bar';
+import { FilterBar, FilterToggleGroup } from '@app/shared/filter-bar/filter-bar';
 import { Dictionary } from '@app/core/service/dictionary.service';
 
 @Component({
@@ -20,6 +20,7 @@ import { Dictionary } from '@app/core/service/dictionary.service';
   styleUrl: './asset-info.css',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
+
 export class AssetInfo {
   public api = inject(ApiService);
   public gbl = inject(Gblfunction);
@@ -29,7 +30,20 @@ export class AssetInfo {
 
   public gridApi = signal<GridApi | null>(null);
   public rowData = signal<any[]>([]);
+  public hoursType = signal<'' | 'W'>('W');
   public workingDays = computed(() => (this.tabState().workingDays ? 'N' : 'Y'));
+  public readonly filterGroups = computed<FilterToggleGroup[]>(() => [
+    {
+      options: [
+        { label: '24 Hours', active: this.hoursType() === '', onClick: () => this.hoursType.set('') },
+        {
+          label: `Working Hours Usage ${this.gbl.statusStartTime()} - ${this.gbl.statusEndTime()}`,
+          active: this.hoursType() === 'W',
+          onClick: () => this.hoursType.set('W'),
+        },
+      ],
+    },
+  ]);
   public searchText = computed(() => this.tabState().searchText);
   public rowCount = computed(() => this.rowData().length);
 
@@ -87,7 +101,7 @@ export class AssetInfo {
         headerName: this.dict.HEADER_ISSUED,
         field: 'qty_i',
         width: 80,
-        filter: 'agSetColumnFilter',
+        filter: 'agNumberColumnFilter',
       },
       {
         headerName: this.dict.HEADER_DAY_PEAK,
@@ -185,7 +199,7 @@ export class AssetInfo {
         ],
       },
       {
-        headerName:  this.dict.HEADER_WORK_AVG,
+        headerName: this.dict.HEADER_WORK_AVG,
         children: [
           {
             field: 'qty_wa',
@@ -204,7 +218,7 @@ export class AssetInfo {
         ],
       },
       {
-        headerName:  this.dict.HEADER_WORK_PEAK_MEAN,
+        headerName: this.dict.HEADER_WORK_PEAK_MEAN,
         children: [
           {
             field: 'qty_wpm',
@@ -223,7 +237,7 @@ export class AssetInfo {
         ],
       },
       {
-        headerName:  this.dict.HEADER_WORK_AVG_MEAN,
+        headerName: this.dict.HEADER_WORK_AVG_MEAN,
         children: [
           {
             field: 'qty_wam',
@@ -243,15 +257,8 @@ export class AssetInfo {
       },
       {
         field: 'count_days',
-        headerName: this.dict.HEADER_COUNT_DAYS,
+        headerName: this.dict.HEADER_LICENSE_DAYS,
         width: 90,
-        filter: 'agNumberColumnFilter',
-        cellClass: 'ag-right-aligned-cell',
-      },
-      {
-        field: 'license_hours',
-        headerName: this.dict.HEADER_LICENSE_HOURS,
-        width: 106,
         filter: 'agNumberColumnFilter',
         cellClass: 'ag-right-aligned-cell',
       },
@@ -263,20 +270,65 @@ export class AssetInfo {
         cellClass: 'ag-right-aligned-cell',
       },
       {
-        field: 'used_hours',
-        headerName: this.dict.HEADER_USED_HOURS,
-        width: 91,
+        field: 'license_hours',
+        headerName: this.dict.HEADER_LICENSE_HOURS,
+        width: 106,
         filter: 'agNumberColumnFilter',
         cellClass: 'ag-right-aligned-cell',
       },
       {
-        field: 'p_used_hours',
-        headerName: this.dict.HEADER_PERCENTAGE_USED_HOURS,
-        width: 105,
-        filter: 'agNumberColumnFilter',
-        cellClass: 'ag-right-aligned-cell',
-        valueFormatter: this.gbl.statusPercentFormatter.bind(this.gbl),
-        cellStyle: { fontSize: '11px' },
+        headerName: this.dict.HEADER_TOTAL,
+        children: [
+          {
+            field: 'used_hours',
+            headerName: this.dict.HEADER_HOURS,
+            width: 91,
+            filter: 'agNumberColumnFilter',
+            cellClass: 'ag-right-aligned-cell',
+          },
+          {
+            field: 'p_used_hours',
+            headerName: this.dict.HEADER_PERCENTAGE,
+            width: 105,
+            filter: 'agNumberColumnFilter',
+            cellClass: 'ag-right-aligned-cell',
+            valueFormatter: this.gbl.statusPercentFormatter.bind(this.gbl),
+            cellStyle: { fontSize: '11px' },
+          },
+        ],
+      },
+      {
+        headerName: this.dict.HEADER_DATE,
+        children: [
+          {
+            field: 'issued',
+            headerName: this.dict.HEADER_ISSUED,
+            width: 91,
+            filter: 'agSetColumnFilter',
+            comparator: (a: string, b: string) => {
+              if (!a) return -1;
+              if (!b) return 1;
+              return (
+                this.gbl.gblCustomNewDate(a).getTime() - this.gbl.gblCustomNewDate(b).getTime()
+              );
+            },
+            filterParams: this.gbl.getDateFilterParams(),
+          },
+          {
+            field: 'expiry',
+            headerName: this.dict.HEADER_EXPIRED,
+            width: 105,
+            filter: 'agSetColumnFilter',
+            comparator: (a: string, b: string) => {
+              if (!a) return -1;
+              if (!b) return 1;
+              return (
+                this.gbl.gblCustomNewDate(a).getTime() - this.gbl.gblCustomNewDate(b).getTime()
+              );
+            },
+            filterParams: this.gbl.getDateFilterParams(),
+          },
+        ],
       },
     ];
   });
@@ -297,7 +349,7 @@ export class AssetInfo {
 
   initProcess() {
     const args = {
-      sql: `call esms_m.r_organization_utilization_asset_info('${this.gbl.server()}','${this.gbl.statusStartDate()}','${this.gbl.statusEndDate()}','W','${this.workingDays()}')`,
+      sql: `call esms_m.r_organization_utilization_asset_info('${this.gbl.server()}','${this.gbl.statusStartDate()}','${this.gbl.statusEndDate()}','${this.hoursType()}','${this.workingDays()}')`,
     };
 
     this.api.httpPost('post_view_call', args).subscribe({

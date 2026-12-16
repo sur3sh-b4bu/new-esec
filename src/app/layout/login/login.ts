@@ -167,6 +167,7 @@ export class LoginComponent {
       next: (response: any) => {
         let pref = JSON.parse(response.message[0].pref);
         this.gbl.readPreference.set(pref); // for load landing page & cofilter things ??
+        console.log(pref);
         this.loadLoginDetails();
         this.loadDefaultPreference();
       },
@@ -207,98 +208,98 @@ export class LoginComponent {
   }
 
   chartOptions = <Highcharts.Options>{
-      accessibility: { enabled: false },
-      chart: {
-        type: 'gauge',
-        animation: true,
-        backgroundColor: 'transparent',
-      },
-      title: { text: undefined },
-      credits: { enabled: false },
-      exporting: { enabled: false },
-       pane: {
-    startAngle: -130,
-    endAngle: 130,
-    center: ['50%', '62%'],
-    size: '95%',
-    background: [
-      {
-        backgroundColor: {
-          linearGradient: { x1: 0, y1: 0, x2: 0, y2: 1 },
-          stops: [
-            [0, 'rgba(248, 250, 252, 0.9)'],
-            [1, 'rgba(226, 232, 240, 0.4)'],
-          ],
-        },
-        borderWidth: 1,
-        borderColor: 'rgba(203, 213, 225, 0.6)',
-        outerRadius: '108%',
-        innerRadius: '86%',
-        shape: 'arc',
-      },
-    ],
-  },
-      yAxis: {
-        min: 0,
-        max: 100,
-        lineWidth: 0,
-        minorTickInterval: 5,
-        minorTickWidth: 1,
-        minorTickLength: 3,
-        minorTickPosition: 'inside',
-        minorTickColor: '#cbd5e1',
-        tickInterval: 10,
-        tickWidth: 1.5,
-        tickPosition: 'inside',
-        tickLength: 6,
-        tickColor: '#94a3b8',
-        labels: {
-          step: 1,
-          rotation: 'auto',
-          distance: -24,
-          style: { color: '#1e293b', fontWeight: '500' },
-        },
-        plotBands: [
-          { from: 0, to: 60, color: '#4ade80', innerRadius: '88%', outerRadius: '104%' },
-          { from: 60, to: 80, color: '#fb923c', innerRadius: '88%', outerRadius: '104%' },
-          { from: 80, to: 100, color: '#ef4444', innerRadius: '88%', outerRadius: '104%' },
-          {
-            from: 0,
-            to: 100,
-            color: '#000000ff',
-            innerRadius: '84%',
-            outerRadius: '85%',
-            zIndex: 3,
-          },
-        ],
-      } as any,
-      plotOptions: {
-        gauge: {
-          animation: true,
-          dial: {
-            radius: '78%',
-            backgroundColor: '#84cc16',
-            baseWidth: 4.5,
-            topWidth: 1,
-            baseLength: '0%',
-            rearLength: '0%',
-          },
-          pivot: {
-            backgroundColor: '#84cc16',
-            radius: 7,
-          },
-        },
-      },
-      series: [
+    accessibility: { enabled: false },
+    chart: {
+      type: 'gauge',
+      animation: true,
+      backgroundColor: 'transparent',
+    },
+    title: { text: undefined },
+    credits: { enabled: false },
+    exporting: { enabled: false },
+    pane: {
+      startAngle: -130,
+      endAngle: 130,
+      center: ['50%', '62%'],
+      size: '95%',
+      background: [
         {
-          type: 'gauge',
-          name: 'Utilization',
-          data: [100],
-          dataLabels: { enabled: false },
-          animation: {
-            duration: 1800,
+          backgroundColor: {
+            linearGradient: { x1: 0, y1: 0, x2: 0, y2: 1 },
+            stops: [
+              [0, 'rgba(248, 250, 252, 0.9)'],
+              [1, 'rgba(226, 232, 240, 0.4)'],
+            ],
           },
+          borderWidth: 1,
+          borderColor: 'rgba(203, 213, 225, 0.6)',
+          outerRadius: '108%',
+          innerRadius: '86%',
+          shape: 'arc',
         },
       ],
-    };
+    },
+    yAxis: {
+      min: 0,
+      max: 100,
+      lineWidth: 0,
+      minorTickInterval: 5,
+      minorTickWidth: 1,
+      minorTickLength: 3,
+      minorTickPosition: 'inside',
+      minorTickColor: '#cbd5e1',
+      tickInterval: 10,
+      tickWidth: 1.5,
+      tickPosition: 'inside',
+      tickLength: 6,
+      tickColor: '#94a3b8',
+      labels: {
+        step: 1,
+        rotation: 'auto',
+        distance: -24,
+        style: { color: '#1e293b', fontWeight: '500' },
+      },
+      plotBands: [
+        { from: 0, to: 60, color: '#4ade80', innerRadius: '88%', outerRadius: '104%' },
+        { from: 60, to: 80, color: '#fb923c', innerRadius: '88%', outerRadius: '104%' },
+        { from: 80, to: 100, color: '#ef4444', innerRadius: '88%', outerRadius: '104%' },
+        {
+          from: 0,
+          to: 100,
+          color: '#000000ff',
+          innerRadius: '84%',
+          outerRadius: '85%',
+          zIndex: 3,
+        },
+      ],
+    } as any,
+    plotOptions: {
+      gauge: {
+        animation: true,
+        dial: {
+          radius: '78%',
+          backgroundColor: '#84cc16',
+          baseWidth: 4.5,
+          topWidth: 1,
+          baseLength: '0%',
+          rearLength: '0%',
+        },
+        pivot: {
+          backgroundColor: '#84cc16',
+          radius: 7,
+        },
+      },
+    },
+    series: [
+      {
+        type: 'gauge',
+        name: 'Utilization',
+        data: [100],
+        dataLabels: { enabled: false },
+        animation: {
+          duration: 1800,
+        },
+      },
+    ],
+  };
 }

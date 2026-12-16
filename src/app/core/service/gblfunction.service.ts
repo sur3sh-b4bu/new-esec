@@ -152,6 +152,17 @@ export class Gblfunction {
     this.updateTabFilter(this.currenttab()?.Id, key, value);
   }
 
+  public resetTabFilter(tabId?: number) {
+    const targetId = tabId ?? this.currenttab()?.Id;
+    if (targetId === undefined || targetId === null) return;
+    this.tabStates.update((map) => {
+      if (!map.has(targetId)) return map;
+      const nextMap = new Map(map);
+      nextMap.delete(targetId);
+      return nextMap;
+    });
+  }
+
   public software = signal<string>('');
   public server = signal<string>('');
   public feature = signal<string>('');
@@ -298,6 +309,28 @@ export class Gblfunction {
     }
   }
 
+  numberWithCommas(x : any) {
+    if (x != null)
+      return x.toLocaleString("en-US", { maximumFractionDigits: 6 });
+  }
+
+  getDateFilterParams() {
+    var obj = {
+      treeList: true,
+      treeListPathGetter: (value: any) => {
+        if (!value) return ["(Blanks)"];
+        const date = this.gblCustomNewDate(value);
+
+        const year = date.getFullYear().toString();
+        const month = date.toLocaleString("default", { month: "short" });
+        const day = date.getDate().toString().padStart(2, "0");
+
+        return [year, month, day];
+      },
+    };
+    return obj;
+  }
+
   valueFormat(val: any) {
     if (val === '') return val;
     let value = Number(val);
@@ -335,6 +368,26 @@ export class Gblfunction {
 
   isDecimal(n: number) {
     return typeof n === 'number' && !Number.isInteger(n);
+  }
+
+  /** Filter grid rows by active utilization band (<60, 60-80, >=80) and search text. */
+  filterGridRows(rows: any[], state: TabFilterService): any[] {
+    const { searchText, bandUnder60: g, band60to80: o, bandOver80: r, option } = state;
+    const key = `p_${option}`;
+    let out = rows;
+    if (out.length && key in out[0] && !(g && o && r)) {
+      out = out.filter((row) => {
+        const val = Number(row[key] ?? 0);
+        return (g && val < 60) || (o && val >= 60 && val < 80) || (r && val >= 80);
+      });
+    }
+    const search = searchText?.trim().toLowerCase();
+    if (!search) return out;
+    return out.filter((item) =>
+      Object.values(item).some(
+        (val) => val !== null && val !== undefined && String(val).toLowerCase().includes(search),
+      ),
+    );
   }
 
   // convertDate(inputFormat) {

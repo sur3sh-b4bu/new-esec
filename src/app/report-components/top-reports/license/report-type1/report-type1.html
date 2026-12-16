@@ -11,11 +11,11 @@
           [title]="isPanelCollapsed() ? 'Open Parameters' : 'Close Parameters'"
           (click)="isPanelCollapsed.set(!isPanelCollapsed())"
         >
-          {{ isPanelCollapsed() ? '›' : '×' }}
+          <img [src]="'assets/images/expand-arrow.png'" alt="Expand" class="expand-icon" />
         </button>
       </div>
 
-      @if (!isPanelCollapsed()) {
+      @if (!isPanelCollapsed()) { 
         <div class="session-row">
           <button
             type="button"
@@ -36,7 +36,7 @@
             💾
           </button>
           <button type="button" class="icon-action" title="Clear All" (click)="clearAll()">
-            🗑
+             <img [src]="'assets/images/report-type1/clear.png'" alt="Clear All" class="expand-icon" />
           </button>
         </div>
 
@@ -54,6 +54,7 @@
           </select>
         }
 
+        @if (statusMessage()) { <div role="status">{{ statusMessage() }}</div> }
         <div class="param-box">
           <div class="box-title">Software</div>
           <div class="search-row">
@@ -153,22 +154,9 @@
     </aside>
 
     <div class="rt1-content">
-      @if (selectedMenu()) {
-        @switch (selectedMenu()) {
-          @case ('Dashboard') { <app-summary /> }
-          @case ('Utilization') { <app-utilization /> }
-          @case ('Date') { <app-date /> }
-          @case ('License Month') { <app-month /> }
-          @case ('Percentile') { <app-history /> }
-          @case ('Usage') { <app-usage /> }
-          @case ('Utilization and Hours') { <app-util-and-hours [reportRows]="selectedParamRows()" /> }
-          @case ('Checkout User') { <app-checkout-users /> }
-          @case ('Long Duration') { <app-long-duration /> }
-          @case ('Denial') { <app-denial /> }
-          @case ('Borrow') { <app-borrow /> }
-          @default {
-            <div class="empty-stage">{{ selectedMenu() }}</div>
-          }
+      @if (selectedMenu().name) {
+        @for (t of [selectedMenu().time]; track t) {
+          <app-load-grid [selectedReport]="selectedMenu().name" [parameters]="selectedParamRows()" />
         }
       } @else {
         <div class="empty-stage">
@@ -187,7 +175,7 @@
       <button
         type="button"
         class="bottom-tab"
-        [class.active]="selectedMenu() === item.name"
+        [class.active]="selectedMenu().name === item.name"
         [disabled]="!canSelectReport()"
         (click)="selectReport(item.name)"
       >

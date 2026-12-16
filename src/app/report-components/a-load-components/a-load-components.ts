@@ -134,4 +134,6 @@ export const REPORT_LOADERS: Record<string, () => Promise<Type<any>>> = {
     import('@app/report-components/common-reports/debug-data/debug-data').then((m) => m.DebugData),
   LicenseOrganization_Bundle: () =>
     import('@app/report-components/common-reports/bundle/bundle').then((m) => m.Bundle),
+  'Admin_Access Control': () =>
+    import('@app/report-components/top-reports/admin/access-control/access-control').then((m) => m.AccessControl),
 };

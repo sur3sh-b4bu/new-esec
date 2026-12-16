@@ -32,6 +32,7 @@ export type MatrixMetric =
   styleUrl: './usage.css',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
+
 export class Usage implements OnDestroy {
   public api = inject(ApiService);
   public gbl = inject(Gblfunction);
