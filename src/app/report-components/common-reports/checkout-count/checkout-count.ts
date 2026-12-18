@@ -121,8 +121,14 @@ export class CheckoutCount implements OnDestroy {
       this.gbl.statusEndTime(),
     );
 
-    this.api.httpPost('post_view_call', args).subscribe((result: any) => {
-      this.rawData.set(Array.isArray(result?.['message']) ? result['message'] : []);
+    this.api.httpPost('post_view_call', args).subscribe({
+      next: (result: any) => {
+        this.rawData.set(Array.isArray(result?.['message']) ? result['message'] : []);
+      },
+      error: (err) => {
+        console.error('API failed:', err);
+        this.rawData.set([]);
+      },
     });
   }
 

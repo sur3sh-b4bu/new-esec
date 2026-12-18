@@ -366,26 +366,7 @@ export class Reservation {
         this.loadInit();
       }
 
-      const active = this.tabState().active;
-      const inactive = this.tabState().inactive;
-      let statusFilterModel: any = null;
-      if (active && !inactive) {
-        statusFilterModel = { filterType: 'set', values: ['Installed'] };
-      } else if (!active && inactive) {
-        statusFilterModel = { filterType: 'set', values: ['Uninstalled'] };
-      } else if (active && inactive) {
-        statusFilterModel = { filterType: 'set', values: ['Installed', 'Uninstalled'] };
-      } else if (!active && !inactive) {
-        statusFilterModel = { filterType: 'set', values: [] };
-      }
-
       const api = this.gridApi();
-      if (api) {
-        api.setColumnFilterModel('status', statusFilterModel).then(() => {
-          api.onFilterChanged();
-        });
-      }
-
       if (api && api.getGridOption('quickFilterText') !== this.searchText()) {
         api.setGridOption('quickFilterText', this.searchText());
       }

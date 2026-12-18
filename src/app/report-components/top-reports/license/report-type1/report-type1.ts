@@ -8,6 +8,8 @@ import {
 } from '@angular/core';
 import { ApiService } from '@app/core/service/api.service';
 import { Gblfunction, TAB_ID } from '@app/core/service/gblfunction.service';
+import { Usage } from '@app/report-components/common-reports/usage/usage';
+import { UtilAndHours } from '@app/report-components/common-reports/util-and-hours/util-and-hours';
 import { LoadGrid } from './load-grid/load-grid';
 
 export type ReportType1View =
@@ -29,7 +31,7 @@ export type ReportType1View =
 @Component({
   selector: 'app-report-type1',
   standalone: true,
-  imports: [LoadGrid],
+  imports: [LoadGrid, UtilAndHours, Usage],
   templateUrl: './report-type1.html',
   styleUrl: './report-type1.css',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -130,6 +132,10 @@ export class ReportType1 implements OnInit {
     );
   });
 
+  public readonly reportParams = computed(() =>
+    this.selectedParamRows().map((r) => ({ svr: r.server, ftr: r.lic || r.lic_name })),
+  );
+
   public readonly canSelectReport = computed(() => this.selectedParamRows().length > 0);
 
   ngOnInit() {
@@ -139,16 +145,28 @@ export class ReportType1 implements OnInit {
 
   initProcess() {
     const args = { sql: 'call esms_m.r_report_view_1_select_parameters();' };
-    this.api.httpPost('post_view_call', args).subscribe((res: any) => {
-      this.availableRows.set(Array.isArray(res.message) ? res.message : []);
+    this.api.httpPost('post_view_call', args).subscribe({
+      next: (res: any) => {
+        this.availableRows.set(Array.isArray(res.message) ? res.message : []);
+      },
+      error: (err) => {
+        console.error('API failed:', err);
+        this.availableRows.set([]);
+      },
     });
   }
 
   loadTemplates() {
     const user = this.gbl.esc(this.gbl.Email_ID());
     const args = { sql: `call esms_m.r_report_view_1_load('${user}');` };
-    this.api.httpPost('post_view_call', args).subscribe((res: any) => {
-      this.templates.set(res['message'] || []);
+    this.api.httpPost('post_view_call', args).subscribe({
+      next: (res: any) => {
+        this.templates.set(res['message'] || []);
+      },
+      error: (err) => {
+        console.error('API failed:', err);
+        this.templates.set([]);
+      },
     });
   }
 
@@ -253,27 +271,33 @@ export class ReportType1 implements OnInit {
     if (!no) return this.clearAll();
 
     const args = { sql: `call esms_m.r_report_view_1_load_1('${this.gbl.esc(no)}');` };
-    this.api.httpPost('post_view_call', args).subscribe((res: any) => {
-      const msg = res['message'] || [];
-      if (!msg.length || !msg[0]['output']) return;
+    this.api.httpPost('post_view_call', args).subscribe({
+      next: (res: any) => {
+        const msg = res['message'] || [];
+        if (!msg.length || !msg[0]['output']) return;
 
-      if (this.selectedSessionNo() !== no) return;
-      let saved: any[];
-      try {
-        saved = JSON.parse(msg[0].output);
-        if (!Array.isArray(saved) || saved.some(r => !r)) throw new Error();
-      } catch {
-        this.statusMessage.set('Invalid session data');
-        return;
-      }
-      this.templateKeys.set(new Set(saved.map(r => this.rowKey(r))));
-      const rows = this.dropdownData();
-      this.selectedSoftwares.set(this.uniq(rows.map(r => r.sw)));
-      this.selectedServers.set(this.uniq(rows.map(r => r.server)));
-      this.selectedFeatures.set(this.uniq(rows.map(r => this.rowFeature(r))));
-      this.syncSelectedToTab();
-      this.selectedMenu.set({name: '', time: 0});
-      this.statusMessage.set(`Loaded template (${rows.length})`);
+        if (this.selectedSessionNo() !== no) return;
+        let saved: any[];
+        try {
+          saved = JSON.parse(msg[0].output);
+          if (!Array.isArray(saved) || saved.some(r => !r)) throw new Error();
+        } catch {
+          this.statusMessage.set('Invalid session data');
+          return;
+        }
+        this.templateKeys.set(new Set(saved.map(r => this.rowKey(r))));
+        const rows = this.dropdownData();
+        this.selectedSoftwares.set(this.uniq(rows.map(r => r.sw)));
+        this.selectedServers.set(this.uniq(rows.map(r => r.server)));
+        this.selectedFeatures.set(this.uniq(rows.map(r => this.rowFeature(r))));
+        this.syncSelectedToTab();
+        this.selectedMenu.set({name: '', time: 0});
+        this.statusMessage.set(`Loaded template (${rows.length})`);
+      },
+      error: (err) => {
+        console.error('API failed:', err);
+        this.statusMessage.set('Failed to load template');
+      },
     });
   }
 
@@ -287,11 +311,17 @@ export class ReportType1 implements OnInit {
     const args = {
       sql: `call esms_m.r_report_view_1_save('${user}', '${this.gbl.esc(name)}', '${range}|${range}', '${payload}');`,
     };
-    this.api.httpPost('post_insert_update', args).subscribe((res: any) => {
-      this.statusMessage.set(
-        res['status'] === 'PASS' ? 'Data Saved' : res['message'] || 'Save failed',
-      );
-      this.loadTemplates();
+    this.api.httpPost('post_insert_update', args).subscribe({
+      next: (res: any) => {
+        this.statusMessage.set(
+          res['status'] === 'PASS' ? 'Data Saved' : res['message'] || 'Save failed',
+        );
+        this.loadTemplates();
+      },
+      error: (err) => {
+        console.error('API failed:', err);
+        this.statusMessage.set('Save failed');
+      },
     });
   }
 
@@ -312,9 +342,7 @@ export class ReportType1 implements OnInit {
 
   selectReport(name: Exclude<ReportType1View, ''>) {
     if (!this.canSelectReport()) return;
-    if (this.selectedMenu().name !== name) {
-      this.gbl.resetTabFilter(this.tabId);
-    }
+    this.gbl.setSubTab(this.tabId, name);
     this.syncSelectedToTab();
     this.selectedMenu.set({ name, time: Date.now() });
   }

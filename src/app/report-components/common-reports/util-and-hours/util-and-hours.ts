@@ -10,6 +10,7 @@ import {
   signal,
   viewChild,
 } from '@angular/core';
+import { Subscription } from 'rxjs';
 import * as Highcharts from 'highcharts';
 import { HighchartsChartComponent } from 'highcharts-angular';
 import { ColDef, ColGroupDef } from 'ag-grid-community';
@@ -38,6 +39,8 @@ export class UtilAndHours implements OnDestroy {
   private readonly contentBody = viewChild<ElementRef<HTMLElement>>('contentBody');
   private readonly chartBox = viewChild<ElementRef<HTMLElement>>('chartBox');
   private resizeObserver?: ResizeObserver;
+  private gridSub?: Subscription;
+  private chartSub?: Subscription;
   private chart?: Highcharts.Chart;
   private chartHeight = signal<number | undefined>(undefined);
 
@@ -63,66 +66,72 @@ export class UtilAndHours implements OnDestroy {
   public readonly server = computed(() => this.tabInfo()?.server || this.gbl.server() || '');
   public readonly feature = computed(() => this.tabInfo()?.feature || this.gbl.feature() || '');
 
-  public readonly breadcrumb = computed(() =>
-    [
-      `Utilization and Hours (${this.viewMode() === 'month' ? 'Month' : 'Date'})`,
-      this.software(),
-      this.server(),
-      this.feature(),
-      `${this.gbl.statusStartDate()} To ${this.gbl.statusEndDate()}`,
-    ]
-      .filter(Boolean)
-      .join(', '),
-  );
+  public readonly breadcrumb = computed(() => {
+    const title = `Utilization and Hours (${this.viewMode() === 'month' ? 'Month' : 'Date'})`;
+    const isRpt1 = this.reportRows() !== null;
+    const range = isRpt1
+      ? `${this.gbl.fmtDate(this.gbl.statusStartDate())} To ${this.gbl.fmtDate(this.gbl.statusEndDate())}`
+      : `${this.gbl.statusStartDate()} To ${this.gbl.statusEndDate()}`;
 
-  public readonly filterGroups = computed<FilterToggleGroup[]>(() => [
-    {
-      options: [
-        {
-          label: 'Month',
-          active: this.viewMode() === 'month',
-          onClick: () => this.viewMode.set('month'),
-        },
-        {
-          label: 'Date',
-          active: this.viewMode() === 'date',
-          onClick: () => this.viewMode.set('date'),
-        },
-      ],
-    },
-    {
-      options: [
-        {
-          label: '24 Hours',
-          active: this.hoursType() === '24hours',
-          onClick: () => this.hoursType.set('24hours'),
-        },
-        {
-          label: `Working Hours Usage ${this.gbl.statusStartTime()} - ${this.gbl.statusEndTime()}`,
-          active: this.hoursType() === 'workingHours',
-          onClick: () => this.hoursType.set('workingHours'),
-        },
-      ],
-    },
-    {
-      options: [
-        {
-          label: 'New Calculation',
-          active: this.newCalculation(),
-          onClick: () => this.newCalculation.set(!this.newCalculation()),
-        },
-        ...(this.viewMode() === 'month'
-          ? [
-              {
-                label: 'Show Month Days',
-                active: this.showMonthDays(),
-                onClick: () => this.showMonthDays.set(!this.showMonthDays()),
-              },
-            ]
-          : []),
-      ],
-    },
-  ]);
+    return (isRpt1 ? [title, range] : [title, this.software(), this.server(), this.feature(), range])
+      .filter(Boolean)
+      .join(', ');
+  });
+
+  public readonly filterGroups = computed<FilterToggleGroup[]>(() => {
+    const extraOptions = [
+      ...(this.reportRows() === null
+        ? [
+            {
+              label: 'New Calculation',
+              active: this.newCalculation(),
+              onClick: () => this.newCalculation.set(!this.newCalculation()),
+            },
+          ]
+        : []),
+      ...(this.viewMode() === 'month'
+        ? [
+            {
+              label: 'Show Month Days',
+              active: this.showMonthDays(),
+              onClick: () => this.showMonthDays.set(!this.showMonthDays()),
+            },
+          ]
+        : []),
+    ];
+
+    return [
+      {
+        options: [
+          {
+            label: 'Month',
+            active: this.viewMode() === 'month',
+            onClick: () => this.viewMode.set('month'),
+          },
+          {
+            label: 'Date',
+            active: this.viewMode() === 'date',
+            onClick: () => this.viewMode.set('date'),
+          },
+        ],
+      },
+      {
+        options: [
+          {
+            label: '24 Hours',
+            active: this.hoursType() === '24hours',
+            onClick: () => this.hoursType.set('24hours'),
+          },
+          {
+            label: `Working Hours Usage ${this.gbl.statusStartTime()} - ${this.gbl.statusEndTime()}`,
+            active: this.hoursType() === 'workingHours',
+            onClick: () => this.hoursType.set('workingHours'),
+          },
+        ],
+      },
+      ...(extraOptions.length ? [{ options: extraOptions }] : []),
+    ];
+  });
 
   public readonly groupTabs: { id: GroupScope; label: string }[] = [
     { id: 'divn', label: 'Division' },
@@ -147,6 +156,8 @@ export class UtilAndHours implements OnDestroy {
   }
 
   ngOnDestroy() {
+    this.gridSub?.unsubscribe();
+    this.chartSub?.unsubscribe();
     this.resizeObserver?.disconnect();
   }
 
@@ -180,27 +191,43 @@ export class UtilAndHours implements OnDestroy {
   }
 
   initGrid() {
+    this.gbl.statusReload();
     const start = this.gbl.esc(this.gbl.statusStartDate());
     const end = this.gbl.esc(this.gbl.statusEndDate());
     const isWorking = this.workingDays() ? 'N' : 'Y';
     const hoursFlag = this.hoursType() === 'workingHours' ? 'W' : '';
     const rptRows = this.reportRows();
+
+    this.gridSub?.unsubscribe();
+    this.masterGridRows.set([]);
+    if (rptRows !== null && !rptRows.length) return;
 
     const sql = rptRows?.length
       ? `call esms_m.r_report_view_1_usage_utilization_date_2('${start}','${end}','${this.gbl.esc(JSON.stringify(rptRows))}','${hoursFlag}','${isWorking}')`
       : `call esms_m.r_organization_usage_utilization_date_2('${this.gbl.esc(this.server())}','${this.gbl.esc(this.feature())}','${start}','${end}','${isWorking}')`;
 
-    this.api.httpPost('post_view_call', { sql }).subscribe((res: any) => {
-      this.masterGridRows.set(Array.isArray(res?.['message']) ? res['message'] : []);
+    this.gridSub = this.api.httpPost('post_view_call', { sql }).subscribe({
+      next: (res: any) => {
+        this.masterGridRows.set(Array.isArray(res?.['message']) ? res['message'] : []);
+      },
+      error: (err) => {
+        console.error('API failed:', err);
+        this.masterGridRows.set([]);
+      },
     });
   }
 
   initChart() {
+    this.gbl.statusReload();
     const start = this.gbl.esc(this.gbl.statusStartDate());
     const end = this.gbl.esc(this.gbl.statusEndDate());
     const isWorking = this.workingDays() ? 'N' : 'Y';
     const hoursFlag = this.hoursType() === 'workingHours' ? 'W' : '';
     const rptRows = this.reportRows();
+
+    this.chartSub?.unsubscribe();
+    this.chartRows.set([]);
+    if (rptRows !== null && !rptRows.length) return;
 
     const sql = rptRows?.length
       ? `call esms_m.${this.viewMode() === 'date' ? 'r_report_view_1_usage_utilization_date_1' : 'r_report_view_1_usage_utilization_month_1'}('${start}','${end}','${this.gbl.esc(JSON.stringify(rptRows))}','${hoursFlag}','${isWorking}')`
@@ -212,8 +239,14 @@ export class UtilAndHours implements OnDestroy {
               : 'r_organization_usage_utilization_month_1'
         }('${this.gbl.esc(this.server())}','${this.gbl.esc(this.feature())}','${start}','${end}','${hoursFlag}','${isWorking}')`;
 
-    this.api.httpPost('post_view_call', { sql }).subscribe((res: any) => {
-      this.chartRows.set(Array.isArray(res?.['message']) ? res['message'] : []);
+    this.chartSub = this.api.httpPost('post_view_call', { sql }).subscribe({
+      next: (res: any) => {
+        this.chartRows.set(Array.isArray(res?.['message']) ? res['message'] : []);
+      },
+      error: (err) => {
+        console.error('API failed:', err);
+        this.chartRows.set([]);
+      },
     });
   }
 

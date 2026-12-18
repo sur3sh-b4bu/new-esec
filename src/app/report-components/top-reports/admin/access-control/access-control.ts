@@ -473,10 +473,16 @@ export class AccessControl {
       return;
     }
 
-    this.api.httpPost('post_view_call', { sql }).subscribe((res: any) => {
-      const rows = Array.isArray(res?.message) ? res.message : [];
-      this.cache.set(sql, rows);
-      this.rowData.set(rows);
+    this.api.httpPost('post_view_call', { sql }).subscribe({
+      next: (res: any) => {
+        const rows = Array.isArray(res?.message) ? res.message : [];
+        this.cache.set(sql, rows);
+        this.rowData.set(rows);
+      },
+      error: (err) => {
+        console.error('API failed:', err);
+        this.rowData.set([]);
+      },
     });
   }
 }

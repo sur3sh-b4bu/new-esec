@@ -142,18 +142,39 @@
   @if (showServer()) {
     <div class="toolbar-divider"></div>
     <div class="filter-card toggle-group">
-      <span class="card-label">SERVER:</span>
+      <span class="card-label">License Server:</span>
       <div
         class="toggle-item"
         [class.active]="gbl.activeTabState().active"
         (click)="gbl.updateActiveFilter('active', !gbl.activeTabState().active)"
       >
-        Active
+        Installed
       </div>
       <div
         class="toggle-item"
         [class.active]="gbl.activeTabState().inactive"
         (click)="gbl.updateActiveFilter('inactive', !gbl.activeTabState().inactive)"
+      >
+        Uninstalled
+      </div>
+    </div>
+  }
+
+  @if (showGroup()) {
+    <div class="toolbar-divider"></div>
+    <div class="filter-card toggle-group">
+      <span class="card-label">Group:</span>
+      <div
+        class="toggle-item"
+        [class.active]="gbl.activeTabState().groupActive"
+        (click)="gbl.updateActiveFilter('groupActive', !gbl.activeTabState().groupActive)"
+      >
+        Active
+      </div>
+      <div
+        class="toggle-item"
+        [class.active]="gbl.activeTabState().groupInactive"
+        (click)="gbl.updateActiveFilter('groupInactive', !gbl.activeTabState().groupInactive)"
       >
         Inactive
       </div>

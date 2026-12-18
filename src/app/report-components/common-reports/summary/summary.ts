@@ -99,43 +99,26 @@ export class Summary {
     const feature = this.gbl.esc(this.feature());
     if (!server || !feature) return;
 
-    let argsgrid = {
-      sql: `call esms_m.r_organization_indicator('${server}','${feature}')`,
-    };
+    const queries: [string, { set: (val: any[]) => void }][] = [
+      ['r_organization_indicator', this.rawIndicatorRows],
+      ['r_organization_chart_30', this.data30],
+      ['r_organization_chart_week', this.dataWeek],
+      ['r_organization_chart_month', this.dataMonth],
+      ['r_organization_chart_year', this.dataYear],
+    ];
 
-    this.api.httpPost('post_view_call', argsgrid).subscribe((res) => {
-      this.rawIndicatorRows.set(Array.isArray(res?.['message']) ? res['message'] : []);
-    });
-
-    let args30 = {
-      sql: `call esms_m.r_organization_chart_30('${server}','${feature}')`,
-    };
-
-    this.api.httpPost('post_view_call', args30).subscribe((res) => {
-      this.data30.set(Array.isArray(res?.['message']) ? res['message'] : []);
-    });
-
-    let argsWeek = {
-      sql: `call esms_m.r_organization_chart_week('${server}','${feature}')`,
-    };
-
-    this.api.httpPost('post_view_call', argsWeek).subscribe((res) => {
-      this.dataWeek.set(Array.isArray(res?.['message']) ? res['message'] : []);
-    });
-    let argsMonth = {
-      sql: `call esms_m.r_organization_chart_month('${server}','${feature}')`,
-    };
-
-    this.api.httpPost('post_view_call', argsMonth).subscribe((res) => {
-      this.dataMonth.set(Array.isArray(res?.['message']) ? res['message'] : []);
-    });
-    let argsYear = {
-      sql: `call esms_m.r_organization_chart_year('${server}','${feature}')`,
-    };
-
-    this.api.httpPost('post_view_call', argsYear).subscribe((res) => {
-      this.dataYear.set(Array.isArray(res?.['message']) ? res['message'] : []);
-    });
+    for (const [proc, target] of queries) {
+      const args = { sql: `call esms_m.${proc}('${server}','${feature}')` };
+      this.api.httpPost('post_view_call', args).subscribe({
+        next: (res) => {
+          target.set(Array.isArray(res?.['message']) ? res['message'] : []);
+        },
+        error: (err) => {
+          console.error('API failed:', err);
+          target.set([]);
+        },
+      });
+    }
   }
 
   public selectedOptions = computed(() => {

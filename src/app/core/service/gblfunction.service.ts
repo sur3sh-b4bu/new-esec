@@ -37,6 +37,8 @@ export interface TabFilterService {
   workingDays: boolean;
   active: boolean;
   inactive: boolean;
+  groupActive: boolean;
+  groupInactive: boolean;
   rowCount: number;
 }
 
@@ -55,6 +57,8 @@ export const DEFAULT_TAB_FILTER_STATE: TabFilterService = {
   workingDays: true,
   active: true,
   inactive: true,
+  groupActive: true,
+  groupInactive: true,
   rowCount: 0,
 };
 
@@ -110,19 +114,41 @@ export class Gblfunction {
 
   public showError = signal<string>('');
 
-  public tabStates = signal<Map<number, TabFilterService>>(new Map());
+  public tabStates = signal<Map<number | string, TabFilterService>>(new Map());
+  public subTabByTab = signal<Map<number, string>>(new Map());
   public tabFilters = signal<Map<number, string>>(new Map());
+
+  private stateKey(tabId?: number, subKey?: string): number | string | undefined {
+    const id = tabId ?? this.currenttab()?.Id;
+    if (id === undefined || id === null) return undefined;
+    const sub = subKey ?? this.subTabByTab().get(id);
+    return sub ? `${id}:${sub}` : id;
+  }
+
+  public setSubTab(tabId: number | undefined, subKey: string) {
+    const id = tabId ?? this.currenttab()?.Id;
+    if (id === undefined || id === null) return;
+    this.subTabByTab.update((map) => {
+      if (map.get(id) === subKey) return map;
+      const next = new Map(map);
+      if (subKey) next.set(id, subKey);
+      else next.delete(id);
+      return next;
+    });
+  }
+
   public activeTabState = computed<TabFilterService>(() => {
-    const current = this.currenttab();
-    if (!current) return DEFAULT_TAB_FILTER_STATE;
-    return this.tabStates().get(current.Id) || DEFAULT_TAB_FILTER_STATE;
+    const key = this.stateKey();
+    if (key === undefined) return DEFAULT_TAB_FILTER_STATE;
+    return this.tabStates().get(key) || DEFAULT_TAB_FILTER_STATE;
   });
 
-  public getTabState(tabId?: number): TabFilterService {
-    if (tabId === undefined || tabId === null) {
+  public getTabState(tabId?: number, subKey?: string): TabFilterService {
+    const key = this.stateKey(tabId, subKey);
+    if (key === undefined) {
       return this.activeTabState();
     }
-    return this.tabStates().get(tabId) || DEFAULT_TAB_FILTER_STATE;
+    return this.tabStates().get(key) || DEFAULT_TAB_FILTER_STATE;
   }
 
   public updateTabFilter<K extends keyof TabFilterService>(
@@ -130,17 +156,17 @@ export class Gblfunction {
     key: K,
     value: TabFilterService[K],
   ) {
-    const targetId = tabId ?? this.currenttab()?.Id;
-    if (targetId === undefined || targetId === null) return;
+    const targetKey = this.stateKey(tabId);
+    if (targetKey === undefined) return;
 
     this.tabStates.update((map) => {
-      const existing = map.get(targetId);
+      const existing = map.get(targetKey);
       const currentState = existing || { ...DEFAULT_TAB_FILTER_STATE };
       if (existing && currentState[key] === value) {
         return map;
       }
       const nextMap = new Map(map);
-      nextMap.set(targetId, {
+      nextMap.set(targetKey, {
         ...currentState,
         [key]: value,
       });
@@ -153,14 +179,20 @@ export class Gblfunction {
   }
 
   public resetTabFilter(tabId?: number) {
-    const targetId = tabId ?? this.currenttab()?.Id;
-    if (targetId === undefined || targetId === null) return;
+    const id = tabId ?? this.currenttab()?.Id;
+    if (id === undefined || id === null) return;
+    const prefix = `${id}:`;
     this.tabStates.update((map) => {
-      if (!map.has(targetId)) return map;
       const nextMap = new Map(map);
-      nextMap.delete(targetId);
+      nextMap.delete(id);
+      for (const k of nextMap.keys()) {
+        if (typeof k === 'string' && k.startsWith(prefix)) {
+          nextMap.delete(k);
+        }
+      }
       return nextMap;
     });
+    this.setSubTab(id, '');
   }
 
   public software = signal<string>('');
@@ -275,6 +307,13 @@ export class Gblfunction {
     return `${dd}-${mm}-${d.getFullYear()} ;`;
   }
 
+  public fmtDate(iso: string): string {
+    const [y, m, d] = (iso || '').split('-');
+    const months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+    const mi = Number(m) - 1;
+    return y && d && mi >= 0 && mi < 12 ? `${d}-${months[mi]}-${y}` : iso;
+  }
+
   gblCustomNewDate(...args: any[]) {
     if (
       args.length === 1 &&
@@ -370,17 +409,72 @@ export class Gblfunction {
     return typeof n === 'number' && !Number.isInteger(n);
   }
 
-  /** Filter grid rows by active utilization band (<60, 60-80, >=80) and search text. */
+  /** Filter grid rows by server status, expiry, utilization band (<60, 60-80, >=80), and search text. */
   filterGridRows(rows: any[], state: TabFilterService): any[] {
-    const { searchText, bandUnder60: g, band60to80: o, bandOver80: r, option } = state;
-    const key = `p_${option}`;
+    if (!rows.length) return rows;
+    const {
+      searchText,
+      active,
+      inactive,
+      groupActive,
+      groupInactive,
+      notExpired,
+      bandUnder60: g,
+      band60to80: o,
+      bandOver80: r,
+      workingDays,
+      option,
+    } = state;
     let out = rows;
+
+    if (
+      workingDays &&
+      ('li_holi' in out[0] || 'holi_date' in out[0] || 'holi' in out[0])
+    ) {
+      out = out.filter(
+        (row) =>
+          String(row.li_holi ?? row.holi_date ?? row.holi ?? '').trim().toLowerCase() !== 'y',
+      );
+    }
+
+    if (out.length && 'status' in out[0] && !(active && inactive)) {
+      out = out.filter((row) => {
+        const s = String(row.status ?? '').toLowerCase();
+        return (
+          (active && (s === 'installed' || s === 'active')) ||
+          (inactive && (s === 'uninstalled' || s === 'inactive'))
+        );
+      });
+    }
+
+    if (out.length && 'l_flag' in out[0] && !(groupActive && groupInactive)) {
+      out = out.filter((row) => {
+        const f = String(row.l_flag ?? '').trim().toLowerCase();
+        const isAct = f === 'active' || f === 'y' || f === '1';
+        const isInact = f === 'inactive' || f === 'n' || f === '0';
+        return (groupActive && isAct) || (groupInactive && isInact);
+      });
+    }
+
+    if (out.length && notExpired && 'expiry' in out[0]) {
+      const todayStart = new Date();
+      todayStart.setHours(0, 0, 0, 0);
+      out = out.filter((row) => {
+        const exp = String(row.expiry ?? '').trim();
+        if (!exp || exp.toLowerCase().includes('expired')) return false;
+        const parsed = Date.parse(exp);
+        return Number.isNaN(parsed) || parsed >= todayStart.getTime();
+      });
+    }
+
+    const key = `p_${option}`;
     if (out.length && key in out[0] && !(g && o && r)) {
       out = out.filter((row) => {
         const val = Number(row[key] ?? 0);
         return (g && val < 60) || (o && val >= 60 && val < 80) || (r && val >= 80);
       });
     }
+
     const search = searchText?.trim().toLowerCase();
     if (!search) return out;
     return out.filter((item) =>

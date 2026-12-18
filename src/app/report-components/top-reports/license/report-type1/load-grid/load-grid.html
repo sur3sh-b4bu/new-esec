@@ -1,4 +1,5 @@
 <app-filter-bar
+  [toggleGroups]="utilToggle()"
   [showViews]="showViews()"
   [showRowCount]="showRowCount()"
   [showSearch]="showSearch()"
@@ -7,7 +8,10 @@
   [showOption]="showOption()"
   [showBands]="showBands()"
   [showServer]="showServer()"
+  [showGroup]="showGroup()"
   [showNotExpired]="showNotExpired()"
+  [showBreadcrumb]="breadCrumb()"
+  [breadcrumb]="breadcrumbText()"
 ></app-filter-bar>
 
 @if (viewMode() == 'list' || !showViews()) {
@@ -16,6 +20,11 @@
     [loading]="isLoading()"
     [rowData]="filteredRowData()"
     [columnDefs]="colDefs()"
+    [treeData]="isTreeMode()"
+    [getDataPath]="isTreeMode() ? getDataPath : undefined"
+    [autoGroupColumnDef]="isTreeMode() ? autoGroupCol() : undefined"
+    [groupDefaultExpanded]="treeExpandAll() ? -1 : 0"
+    [getRowStyle]="isTreeMode() ? treeRowStyle : undefined"
     (gridReady)="onGridReady($event)"
     style="width: 100%; height: 100%"
   ></ag-grid-angular>
@@ -94,5 +103,97 @@
         </div>
       </div>
     }
+  </div>
+}
+@if (showChart()) {
+  <div
+    #chartBox
+    class="showchartBox"
+    [class.expanded]="chartExpanded()"
+    (mousedown)="onBoxMouseDown($event)"
+    [style.z-index]="gbl.zIndex()"
+  >
+    <div class="chart-popup-header">
+      <div class="chart-popup-tools">
+        <button
+          type="button"
+          class="popup-icon-btn"
+          [class.active]="chartView() === 'chart'"
+          title="Chart View"
+          (click)="chartView.set('chart')"
+        >
+          <img src="assets/images/report-type1/chart_actions.png" alt="Chart" width="18" height="18" />
+        </button>
+        <button
+          type="button"
+          class="popup-icon-btn"
+          [class.active]="chartView() === 'grid'"
+          title="Grid View"
+          (click)="chartView.set('grid')"
+        >
+          <img src="assets/images/report-type1/grid_actions.png" alt="Grid" width="18" height="18" />
+        </button>
+        <span class="popup-label">Utilization</span>
+        <div
+          class="popup-pill"
+          [class.active]="chartPlot() === 'value'"
+          (click)="chartPlot.set('value')"
+        >
+          Value
+        </div>
+        <div
+          class="popup-pill"
+          [class.active]="chartPlot() === 'percentage'"
+          (click)="chartPlot.set('percentage')"
+        >
+          Percentage
+        </div>
+        @if (chartView() === 'chart') {
+          <div
+            class="popup-pill"
+            [class.active]="chartWorkingDays()"
+            (click)="chartWorkingDays.set(!chartWorkingDays())"
+          >
+            Working Days
+          </div>
+        }
+        <span class="popup-title" [title]="chartTitle()">{{ chartTitle() }}</span>
+      </div>
+      <div class="chart-popup-actions">
+        <button
+          type="button"
+          class="popup-action-btn"
+          [title]="chartExpanded() ? 'Restore' : 'Maximize'"
+          (click)="toggleChartExpand(chartBox)"
+        >
+          {{ chartExpanded() ? '−' : '+' }}
+        </button>
+        <button
+          type="button"
+          class="popup-action-btn close"
+          title="Close"
+          (click)="showChart.set(false)"
+        >
+          ×
+        </button>
+      </div>
+    </div>
+
+    <div class="chart-popup-body" (mousedown)="$event.stopPropagation()">
+      @if (chartLoading()) {
+        <div class="popup-center">
+          <img src="assets/grid_loading.gif" alt="Loading..." style="height: 80px" />
+        </div>
+      } @else if (!filteredChartData().length) {
+        <div class="popup-center">ESEC System does not have data for the given parameter</div>
+      } @else if (chartView() === 'chart') {
+        <highcharts-chart
+          [options]="detailChartOptions()"
+          style="width: 100%; height: 100%; "
+        ></highcharts-chart>
+      } @else {
+        <app-heatmap [rowData]="chartData()" [breadcrumb]="chartBreadcrumb()"></app-heatmap>
+      }
+    </div>
   </div>
 }

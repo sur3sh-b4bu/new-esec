@@ -32,6 +32,7 @@ export class FilterBar {
   public showOption = input<boolean>(false);
   public showFeature = input<boolean>(false);
   public showServer = input<boolean>(false);
+  public showGroup = input<boolean>(false);
   public showNotExpired = input<boolean>(false);
   public showBands = input<boolean>(false);
   public showWorkingDays = input<boolean>(false);

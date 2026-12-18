@@ -156,7 +156,13 @@
     <div class="rt1-content">
       @if (selectedMenu().name) {
         @for (t of [selectedMenu().time]; track t) {
-          <app-load-grid [selectedReport]="selectedMenu().name" [parameters]="selectedParamRows()" />
+          @if (selectedMenu().name === 'Utilization and Hours') {
+            <app-util-and-hours [reportRows]="reportParams()" />
+          } @else if (selectedMenu().name === 'Usage') {
+            <app-usage [reportRows]="reportParams()" />
+          } @else {
+            <app-load-grid [selectedReport]="selectedMenu().name" [parameters]="selectedParamRows()" />
+          }
         }
       } @else {
         <div class="empty-stage">

@@ -5,6 +5,7 @@ import {
   computed,
   effect,
   inject,
+  input,
   signal,
 } from '@angular/core';
 import { CommonModule } from '@angular/common';
@@ -71,6 +72,8 @@ export class Heatmap implements OnDestroy {
     { key: 'HEATMAP_100',   label: '100%',      min: 100,   max: Infinity, cls: 'c-100',   bg: '#dc2626', text: '#ffffff' },
   ];
 
+  public inputRowData = input<any[] | null>(null, { alias: 'rowData' });
+  public inputBreadcrumb = input<string | null>(null, { alias: 'breadcrumb' });
   public rowData = signal<any[]>([]);
   public readonly hours: number[] = Array.from({ length: 24 }, (_, i) => i);
   public colDefs: ColDef[] = [
@@ -111,8 +114,10 @@ export class Heatmap implements OnDestroy {
     return 0;
   });
 
-  public breadcrumb = computed(() =>
-    [
+  public breadcrumb = computed(() => {
+    const ext = this.inputBreadcrumb();
+    if (ext !== null) return `${ext}, Last Issued : ${this.lastIssued()}`;
+    return [
       'Heatmap',
       this.gbl.activeSoftware(),
       this.gbl.activeServer(),
@@ -121,8 +126,8 @@ export class Heatmap implements OnDestroy {
       `Last Issued : ${this.lastIssued()}`,
     ]
       .filter(Boolean)
-      .join(', '),
-  );
+      .join(', ');
+  });
 
   constructor() {
     effect(() => {
@@ -144,6 +149,13 @@ export class Heatmap implements OnDestroy {
   }
 
   initProcess() {
+    const ext = this.inputRowData();
+    if (ext !== null) {
+      this.activeSub?.unsubscribe();
+      this.rowData.set(this.transposeData(ext));
+      return;
+    }
+
     const server = this.gbl.activeServer();
     const feature = this.gbl.activeFeature();
     const startDate = this.gbl.statusStartDate();
