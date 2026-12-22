@@ -1,0 +1,21 @@
+<app-filter-bar
+  [showSearch]="true"
+  [showRange]="true"
+  [showServer]="true"
+  [showRowCount]="true"
+  [rowCount]="filteredRowData().length"
+  [showBreadcrumb]="true"
+  [breadcrumb]="breadcrumb()"
+  [showFeature]="true"
+></app-filter-bar>
+
+<div class="grid-area">
+  <ag-grid-angular
+    class="ag-theme-balham"
+    style="width: 100%; height: 100%;"
+    [loading]="isLoading()"
+    [rowData]="filteredRowData()"
+    [columnDefs]="colDefs()"
+    (gridReady)="onGridReady($event)"
+  ></ag-grid-angular>
+</div>

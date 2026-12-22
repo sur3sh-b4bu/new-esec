@@ -38,6 +38,49 @@
   border-color: #94a3b8;
 }
 
+.filter-icon {
+  width: 12px;
+  height: 12px;
+  flex-shrink: 0;
+  color: #475569;
+  vertical-align: middle;
+}
+
+.filter-icon.icon-ok {
+  color: #16a34a;
+}
+
+.filter-icon.icon-off {
+  color: #dc2626;
+}
+
+.filter-icon.icon-shield {
+  color: #2563eb;
+}
+
+.filter-icon.icon-work {
+  color: #d97706;
+}
+
+.toggle-item,
+.toggle-card {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+}
+
+.percentile-input {
+  width: 42px;
+  border: none;
+  background: transparent;
+  text-align: center;
+  font-size: 11px;
+  font-weight: 600;
+  color: #1e293b;
+  padding: 0 2px;
+  outline: none;
+}
+
 .toolbar-divider {
   width: 1px;
   height: 18px;

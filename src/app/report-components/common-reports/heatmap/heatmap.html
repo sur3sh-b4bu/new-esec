@@ -21,6 +21,7 @@
   </div>
 
   <ag-grid-angular
+    [loading]="loading()"
     class="ag-theme-balham"
     [gridOptions]="gridOptions"
     [rowData]="sortedRows()"

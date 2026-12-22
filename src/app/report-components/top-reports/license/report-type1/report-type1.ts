@@ -30,7 +30,6 @@ export type ReportType1View =
 
 @Component({
   selector: 'app-report-type1',
-  standalone: true,
   imports: [LoadGrid, UtilAndHours, Usage],
   templateUrl: './report-type1.html',
   styleUrl: './report-type1.css',
@@ -147,7 +146,7 @@ export class ReportType1 implements OnInit {
     const args = { sql: 'call esms_m.r_report_view_1_select_parameters();' };
     this.api.httpPost('post_view_call', args).subscribe({
       next: (res: any) => {
-        this.availableRows.set(Array.isArray(res.message) ? res.message : []);
+        this.availableRows.set(res.message);
       },
       error: (err) => {
         console.error('API failed:', err);

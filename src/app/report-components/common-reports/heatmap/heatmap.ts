@@ -19,7 +19,6 @@ import { FilterBar, FilterToggleGroup } from '@app/shared/filter-bar/filter-bar'
 
 @Component({
   selector: 'app-heatmap',
-  standalone: true,
   imports: [CommonModule, AgGridAngular, FilterBar],
   templateUrl: './heatmap.html',
   styleUrl: './heatmap.css',
@@ -75,6 +74,7 @@ export class Heatmap implements OnDestroy {
   public inputRowData = input<any[] | null>(null, { alias: 'rowData' });
   public inputBreadcrumb = input<string | null>(null, { alias: 'breadcrumb' });
   public rowData = signal<any[]>([]);
+  public loading = signal<boolean>(false);
   public readonly hours: number[] = Array.from({ length: 24 }, (_, i) => i);
   public colDefs: ColDef[] = [
     {
@@ -170,13 +170,16 @@ export class Heatmap implements OnDestroy {
 
     const args = this.gbl.sp('r_organization_utilization_hour', server, feature, startDate, endDate);
 
+    this.loading.set(true);
     this.activeSub = this.api.httpPost('post_view_call', args).subscribe({
       next: (result: any) => {
-        const data = Array.isArray(result?.['message']) ? result['message'] : [];
+        const data = result.message;
         this.rowData.set(this.transposeData(data));
+        this.loading.set(false);
       },
       error: (err) => {
         this.gbl.handleHttpError('Heatmap Load', err, false);
+        this.loading.set(false);
       },
     });
   }

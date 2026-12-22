@@ -15,7 +15,6 @@ import { Dictionary } from '@app/core/service/dictionary.service';
 
 @Component({
   selector: 'app-denial',
-  standalone: true,
   imports: [AgGridAngular, FilterBar],
   templateUrl: './denial.html',
   styleUrl: './denial.css',
@@ -30,6 +29,7 @@ export class Denial {
 
   public gridApi = signal<GridApi | null>(null);
   public rowData = signal<any[]>([]);
+  public loading = signal<boolean>(false);
   public searchText = computed(() => this.tabState().searchText);
   public rowCount = computed(() => this.rowData().length);
 
@@ -39,7 +39,7 @@ export class Denial {
 
   public month = computed(() => {
     const parts = [
-      'Denial',
+      this.server() ? 'Date' : 'Denial', 
       this.software(),
       this.server(),
       this.feature(),
@@ -63,16 +63,21 @@ export class Denial {
   }
 
   initProcess() {
+    this.loading.set(true);
+    const server = this.server() || this.gbl.server();
+    const feature = this.feature() || this.gbl.feature();
     const args = {
-      sql: `call esms_m.r_organization_users_denial_users('${this.gbl.server()}','${this.gbl.feature()}','${this.gbl.statusStartDate()}','${this.gbl.statusEndDate()}')`,
+      sql: `call esms_m.r_organization_users_denial_users('${server}','${feature}','${this.gbl.statusStartDate()}','${this.gbl.statusEndDate()}')`,
     };
 
     this.api.httpPost('post_view_call', args).subscribe({
       next: (result: any) => {
         this.rowData.set(result['message']);
+        this.loading.set(false);
       },
       error: (err) => {
         this.gbl.handleHttpError('Denial Load', err, false);
+        this.loading.set(false);
       },
     });
   }
@@ -219,7 +224,7 @@ export class Denial {
       },
       {
         headerName: this.dict.HEADER_DENIAL_CODE,
-        children:[
+        children: [
           {
             field: 'denial_major_code',
             headerName: this.dict.HEADER_MAJOR,
@@ -234,7 +239,7 @@ export class Denial {
             filter: 'agNumberColumnFilter',
             cellClass: 'ag-right-aligned-cell',
           },
-        ]
+        ],
       },
       {
         field: 'data',

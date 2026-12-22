@@ -15,7 +15,6 @@ import { FilterBar } from '@app/shared/filter-bar/filter-bar';
 
 @Component({
   selector: 'app-member',
-  standalone: true,
   imports: [AgGridAngular, FilterBar],
   templateUrl: './member.html',
   styleUrl: './member.css',
@@ -30,6 +29,7 @@ export class Member {
 
   public gridApi = signal<GridApi | null>(null);
   public rowData = signal<any[]>([]);
+  public loading = signal<boolean>(false);
   public searchText = computed(() => this.tabState().searchText);
   public rowCount = computed(() => this.rowData().length);
 
@@ -67,6 +67,7 @@ export class Member {
   }
 
   initProcess() {
+    this.loading.set(true);
     const server = this.server();
     const license = this.feature();
     const groupType = this.groupType();
@@ -85,9 +86,11 @@ export class Member {
           item.qty_b = Number(item.qty_b);
         });
         this.rowData.set(data);
+        this.loading.set(false);
       },
       error: (err: any) => {
         this.gbl.handleHttpError('Member Load', err, false);
+        this.loading.set(false);
       },
     });
   }

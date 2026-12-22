@@ -4,9 +4,10 @@
   height: 100%;
   width: 100%;
   overflow: hidden;
+  background-color: #ffffff;
 }
 
-ag-grid-angular {
+.grid-area {
   flex: 1;
   min-height: 0;
   width: 100%;

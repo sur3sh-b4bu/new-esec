@@ -15,7 +15,7 @@ export interface Tab {
   software?: string;
   server?: string;
   feature?: string;
-  scope?: 'organization' | 'division' | 'department' | 'group';
+  scope?: 'organization' | 'division' | 'department' | 'group' | 'Access' | 'Denied';
   division?: string;
   department?: string;
   groupType?: string;
@@ -314,6 +314,12 @@ export class Gblfunction {
     return y && d && mi >= 0 && mi < 12 ? `${d}-${months[mi]}-${y}` : iso;
   }
 
+  dateComparator = (a: string, b: string) => {
+    if (!a) return -1;
+    if (!b) return 1;
+    return this.gblCustomNewDate(a).getTime() - this.gblCustomNewDate(b).getTime();
+  };
+
   gblCustomNewDate(...args: any[]) {
     if (
       args.length === 1 &&
@@ -450,8 +456,8 @@ export class Gblfunction {
     if (out.length && 'l_flag' in out[0] && !(groupActive && groupInactive)) {
       out = out.filter((row) => {
         const f = String(row.l_flag ?? '').trim().toLowerCase();
-        const isAct = f === 'active' || f === 'y' || f === '1';
-        const isInact = f === 'inactive' || f === 'n' || f === '0';
+        const isInact = f === 'y' || f === 'inactive';
+        const isAct = !isInact;
         return (groupActive && isAct) || (groupInactive && isInact);
       });
     }

@@ -15,7 +15,6 @@ import { Dictionary } from '@app/core/service/dictionary.service';
 
 @Component({
   selector: 'app-checkout-users',
-  standalone: true,
   imports: [AgGridAngular, FilterBar],
   templateUrl: './checkout-users.html',
   styleUrl: './checkout-users.css',
@@ -30,6 +29,7 @@ export class CheckoutUsers {
 
   public gridApi = signal<GridApi | null>(null);
   public rowData = signal<any[]>([]);
+  public loading = signal<boolean>(false);
   public workingDays = computed(() => this.tabState().workingDays);
   public searchText = computed(() => this.tabState().searchText);
   public rowCount = computed(() => this.rowData().length);
@@ -64,6 +64,7 @@ export class CheckoutUsers {
   }
 
   initProcess() {
+    this.loading.set(true);
     const args = {
       sql: `call esms_m.r_organization_users_checkout_list_date('${this.gbl.server()}','${this.gbl.feature()}','${this.gbl.statusStartDate()}','${this.gbl.statusEndDate()}')`,
     };
@@ -71,9 +72,11 @@ export class CheckoutUsers {
     this.api.httpPost('post_view_call', args).subscribe({
       next: (result: any) => {
         this.rowData.set(result['message']);
+        this.loading.set(false);
       },
       error: (err) => {
         this.gbl.handleHttpError('Month Load', err, false);
+        this.loading.set(false);
       },
     });
   }

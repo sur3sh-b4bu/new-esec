@@ -152,6 +152,7 @@ export class LoginComponent {
     this.api.httpPost('post_view_query', args).subscribe({
       next: (response: any) => {
         this.gbl.readMenuData_DB.set(response.message[0]);
+        console.log(response.message[0]);
       },
       error: (error: any) => {
         console.log(error);

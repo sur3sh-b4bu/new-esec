@@ -16,11 +16,11 @@ import { Gblfunction, TAB_ID } from '@app/core/service/gblfunction.service';
 import { FilterBar } from '@app/shared/filter-bar/filter-bar';
 import { Dictionary } from '@app/core/service/dictionary.service';
 
-export type UsageTab = 'userCreation' | 'reportAccess' | 'myReport';
+export type AccessTab = 'userCreation' | 'reportAccess' | 'myReport';
+export type ReportAccessTab = 'menuAccess' | 'userAccess' | 'columnAccess';
 
 @Component({
   selector: 'app-access-control',
-  standalone: true,
   imports: [FilterBar, AgGridAngular],
   templateUrl: './access-control.html',
   styleUrl: './access-control.css',
@@ -43,15 +43,23 @@ export class AccessControl {
   public userPopupGroup = signal<string | null>(null);
   public userPopupSearch = signal<string>('');
 
-  public readonly mainTabs: { id: UsageTab; label: string }[] = [
-    { id: 'userCreation', label: 'userCreation' },
-    { id: 'reportAccess', label: 'Daywise userCreation' },
-    { id: 'myReport', label: 'Daywise Session' },
+  public readonly mainTabs: { id: AccessTab; label: string }[] = [
+    { id: 'userCreation', label: 'User Creation' },
+    { id: 'reportAccess', label: 'Report Access' },
+    { id: 'myReport', label: 'My Report' },
   ];
 
-  public activeTab = signal<UsageTab>('userCreation');
+  public readonly reportAccessTabs: { id: ReportAccessTab; label: string }[] = [
+    { id: 'menuAccess', label: 'Menu Access' },
+    { id: 'userAccess', label: 'User Access' },
+    { id: 'columnAccess', label: 'Column Access' },
+  ];
+
+  public activeTab = signal<AccessTab>('userCreation');
+  public reportAccessTab = signal<ReportAccessTab>('menuAccess');
   public workingDays = signal<boolean>(false);
   public rowData = signal<any[]>([]);
+  public loading = signal<boolean>(false);
 
   private readonly tabInfo = computed(
     () => this.gbl.tabarr().find((t) => t.Id === this.tabId) ?? this.gbl.currenttab(),
@@ -442,7 +450,7 @@ export class AccessControl {
   }
 
   private getUsageSql(
-    tab: Exclude<UsageTab, 'matrix'>,
+    tab: AccessTab,
     server: string,
     feature: string,
     start: string,
@@ -459,7 +467,7 @@ export class AccessControl {
   }
 
   private loadUsageTab(
-    tab: Exclude<UsageTab, 'matrix'>,
+    tab: AccessTab,
     server: string,
     feature: string,
     start: string,
@@ -473,15 +481,18 @@ export class AccessControl {
       return;
     }
 
+    this.loading.set(true);
     this.api.httpPost('post_view_call', { sql }).subscribe({
       next: (res: any) => {
-        const rows = Array.isArray(res?.message) ? res.message : [];
+        const rows = res.message;
         this.cache.set(sql, rows);
         this.rowData.set(rows);
+        this.loading.set(false);
       },
       error: (err) => {
         console.error('API failed:', err);
         this.rowData.set([]);
+        this.loading.set(false);
       },
     });
   }

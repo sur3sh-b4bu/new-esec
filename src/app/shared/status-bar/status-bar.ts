@@ -5,7 +5,6 @@ import { ApiService } from '@app/core/service/api.service';
 
 @Component({
   selector: 'app-status-bar',
-  standalone: true,
   imports: [CommonModule],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './status-bar.html',

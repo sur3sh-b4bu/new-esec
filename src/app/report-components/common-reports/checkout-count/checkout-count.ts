@@ -17,7 +17,6 @@ import { FilterBar } from '@app/shared/filter-bar/filter-bar';
 
 @Component({
   selector: 'app-checkout-count',
-  standalone: true,
   imports: [HighchartsChartComponent, FilterBar],
   templateUrl: './checkout-count.html',
   styleUrl: './checkout-count.css',
@@ -123,7 +122,7 @@ export class CheckoutCount implements OnDestroy {
 
     this.api.httpPost('post_view_call', args).subscribe({
       next: (result: any) => {
-        this.rawData.set(Array.isArray(result?.['message']) ? result['message'] : []);
+        this.rawData.set(result.message);
       },
       error: (err) => {
         console.error('API failed:', err);

@@ -392,8 +392,8 @@ export class Scatter {
         scatterRes: this.api.httpPost<any>('post_view_call', { sql: scatterSql }),
       }).subscribe({
         next: ({ avgRes, scatterRes }) => {
-          const avgRow = Array.isArray(avgRes?.message) ? (avgRes.message[0] ?? null) : null;
-          const rows = Array.isArray(scatterRes?.message) ? scatterRes.message : [];
+          const avgRow = avgRes.message[0] ?? null;
+          const rows = scatterRes.message;
           this.avgStats.set(avgRow);
           this.scatterRows.set(rows);
           this.loading.set(false);

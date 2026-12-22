@@ -48,6 +48,7 @@
       @if (isRpt1()) {
         <div class="grid-area">
           <ag-grid-angular
+    [loading]="loading()"
             class="ag-theme-balham"
             style="width: 100%; height: 100%;"
             [rowData]="matrixRows()"
@@ -63,6 +64,7 @@
             [style.width.px]="isMatrixGridCollapsed() ? 0 : matrixLeftWidth()"
           >
             <ag-grid-angular
+    [loading]="loading()"
               class="ag-theme-balham"
               style="width: 100%; height: 100%;"
               [rowData]="matrixRows()"
@@ -117,6 +119,7 @@
             </div>
             <div class="popup-grid">
               <ag-grid-angular
+    [loading]="loading()"
                 class="ag-theme-balham"
                 style="width: 100%; height: 100%;"
                 [rowData]="userPopupRows()"
@@ -145,6 +148,7 @@
 
       <div class="grid-area">
         <ag-grid-angular
+    [loading]="loading()"
           class="ag-theme-balham"
           style="width: 100%; height: 100%;"
           [rowData]="filteredRows()"

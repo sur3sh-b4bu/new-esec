@@ -35,7 +35,7 @@
   <div class="main-content">
     <div class="sidemenu" [style.width.px]="gbl.isExpand() ? '50' : '190'">
       @for (val of loadData(); track $index) {
-        @if (MenuMap().has(val.MenuName) && MenuMapDB().has(val.MenuName.toUpperCase())) {
+        @if (MenuMap().has(val.MenuName.toUpperCase().trim()) && MenuMapDB().has(val.MenuName.toUpperCase().trim())) {
           <div
             class="sidemenu-val"
             (click)="SelectMenu($event, val.MenuName)"
@@ -112,8 +112,8 @@
       <div class="panel-content">
         @for (val of panelList(); track $index) {
           @if (
-            this.MenuMap().get(this.gbl.selectedMenu())?.includes(val.Name) &&
-            MenuMapDB().get(this.gbl.selectedMenu().toUpperCase())?.includes(val.Name.toUpperCase())
+            this.MenuMap().get(this.gbl.selectedMenu().toUpperCase().trim())?.includes(val.Name.toUpperCase().trim()) &&
+            MenuMapDB().get(this.gbl.selectedMenu().toUpperCase().trim())?.includes(val.Name.toUpperCase().trim())
           ) {
             <img [src]="val.Icon" alt="{{ val.Name }}" class="menu-icon" />
             <div class="sidelist-val" (click)="selectedList(val.Name, $index)">{{ val.Name }}</div>

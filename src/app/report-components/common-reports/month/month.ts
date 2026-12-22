@@ -15,7 +15,6 @@ import { Dictionary } from '@app/core/service/dictionary.service';
 
 @Component({
   selector: 'app-month',
-  standalone: true,
   imports: [AgGridAngular, FilterBar],
   templateUrl: './month.html',
   styleUrl: './month.css',
@@ -30,6 +29,7 @@ export class Month {
 
   public gridApi = signal<GridApi | null>(null);
   public rowData = signal<any[]>([]);
+  public loading = signal<boolean>(false);
   public workingDays = computed(() => this.tabState().workingDays  ? 'N' : 'Y');
   public searchText = computed(() => this.tabState().searchText);
   public rowCount = computed(() => this.rowData().length);
@@ -50,6 +50,7 @@ export class Month {
   });
 
   initProcess() {
+    this.loading.set(true);
     const args = {
       sql: `call esms_m.r_organization_month('${this.gbl.server()}','${this.gbl.feature()}','${this.gbl.statusStartDate()}','${this.gbl.statusEndDate()}','${this.gbl.usagePerDay()}','${this.workingDays()}')`,
     };
@@ -57,9 +58,11 @@ export class Month {
     this.api.httpPost('post_view_call', args).subscribe({
       next: (result: any) => {
         this.rowData.set(result['message']);
+        this.loading.set(false);
       },
       error: (err) => {
         this.gbl.handleHttpError('Month Load', err, false);
+        this.loading.set(false);
       },
     });
   }

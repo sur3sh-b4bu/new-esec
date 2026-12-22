@@ -8,7 +8,6 @@ import { Dictionary } from '@app/core/service/dictionary.service';
 
 @Component({
   selector: 'app-active-licenses',
-  standalone: true,
   imports: [AgGridAngular, FilterBar],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './active-licenses.html',

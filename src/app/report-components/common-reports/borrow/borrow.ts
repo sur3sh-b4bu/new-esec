@@ -15,7 +15,6 @@ import { Dictionary } from '@app/core/service/dictionary.service';
 
 @Component({
   selector: 'app-borrow',
-  standalone: true,
   imports: [AgGridAngular, FilterBar],
   templateUrl: './borrow.html',
   styleUrl: './borrow.css',
@@ -31,6 +30,7 @@ export class Borrow {
 
   public gridApi = signal<GridApi | null>(null);
   public rowData = signal<any[]>([]);
+  public loading = signal<boolean>(false);
   public searchText = computed(() => this.tabState().searchText);
   public rowCount = computed(() => this.rowData().length);
 
@@ -64,6 +64,7 @@ export class Borrow {
   }
 
   initProcess() {
+    this.loading.set(true);
     const args = {
       sql: `call esms_m.r_organization_users_borrow('${this.gbl.server()}','${this.gbl.feature()}','${this.gbl.statusStartDate()}','${this.gbl.statusEndDate()}')`,
     };
@@ -71,9 +72,11 @@ export class Borrow {
     this.api.httpPost('post_view_call', args).subscribe({
       next: (result: any) => {
         this.rowData.set(result['message']);
+        this.loading.set(false);
       },
       error: (err) => {
         this.gbl.handleHttpError('Borrow Load', err, false);
+        this.loading.set(false);
       },
     });
   }

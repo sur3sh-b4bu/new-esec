@@ -4,7 +4,7 @@
   }
 } @else {
   @for (tab of gbl.tabarr(); track tab.Id) {
-    @let key = tab.MenuName + '_' + tab.subMenuName;
+    @let key = getTabKey(tab);
     <div
       class="tab-pane-container"
       [class.tab-hidden]="gbl.currenttab()?.Id !== tab.Id"

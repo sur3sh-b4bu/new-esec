@@ -24,7 +24,6 @@ type GroupScope = 'divn' | 'dept' | 'g_name';
 
 @Component({
   selector: 'app-util-and-hours',
-  standalone: true,
   imports: [FilterBar, AgGridAngular, HighchartsChartComponent],
   templateUrl: './util-and-hours.html',
   styleUrl: './util-and-hours.css',
@@ -57,6 +56,7 @@ export class UtilAndHours implements OnDestroy {
   public groupScope = signal<GroupScope>('divn');
 
   public masterGridRows = signal<any[]>([]);
+  public loading = signal<boolean>(false);
   public chartRows = signal<any[]>([]);
 
   private readonly tabInfo = computed(
@@ -206,13 +206,16 @@ export class UtilAndHours implements OnDestroy {
       ? `call esms_m.r_report_view_1_usage_utilization_date_2('${start}','${end}','${this.gbl.esc(JSON.stringify(rptRows))}','${hoursFlag}','${isWorking}')`
       : `call esms_m.r_organization_usage_utilization_date_2('${this.gbl.esc(this.server())}','${this.gbl.esc(this.feature())}','${start}','${end}','${isWorking}')`;
 
+    this.loading.set(true);
     this.gridSub = this.api.httpPost('post_view_call', { sql }).subscribe({
       next: (res: any) => {
-        this.masterGridRows.set(Array.isArray(res?.['message']) ? res['message'] : []);
+        this.masterGridRows.set(res.message);
+        this.loading.set(false);
       },
       error: (err) => {
         console.error('API failed:', err);
         this.masterGridRows.set([]);
+        this.loading.set(false);
       },
     });
   }
@@ -241,7 +244,7 @@ export class UtilAndHours implements OnDestroy {
 
     this.chartSub = this.api.httpPost('post_view_call', { sql }).subscribe({
       next: (res: any) => {
-        this.chartRows.set(Array.isArray(res?.['message']) ? res['message'] : []);
+        this.chartRows.set(res.message);
       },
       error: (err) => {
         console.error('API failed:', err);

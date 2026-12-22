@@ -36,7 +36,6 @@ export type UsageType = 'Svr-Ftr' | 'Ftr' | 'Join';
 
 @Component({
   selector: 'app-usage',
-  standalone: true,
   imports: [FilterBar, AgGridAngular, HighchartsChartComponent],
   templateUrl: './usage.html',
   styleUrl: './usage.css',
@@ -106,6 +105,7 @@ export class Usage implements OnDestroy {
   public matrixMetric = signal<MatrixMetric>('all');
   public workingDays = signal<boolean>(false);
   public rowData = signal<any[]>([]);
+  public loading = signal<boolean>(false);
 
   public readonly isMatrixTab = computed(() =>
     ['matrix', 'matrix1', 'matrix2', 'matrix3'].includes(this.activeTab()),
@@ -1061,15 +1061,18 @@ export class Usage implements OnDestroy {
     }
 
     this.rowData.set([]);
+    this.loading.set(true);
     this.activeSub = this.api.httpPost('post_view_call', { sql }).subscribe({
       next: (res: any) => {
-        const rows = Array.isArray(res?.message) ? res.message : [];
+        const rows = res.message;
         this.cache.set(sql, rows);
         this.rowData.set(rows);
+        this.loading.set(false);
       },
       error: (err) => {
         console.error('API failed:', err);
         this.rowData.set([]);
+        this.loading.set(false);
       },
     });
   }

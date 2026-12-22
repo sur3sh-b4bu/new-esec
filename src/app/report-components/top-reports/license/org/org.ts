@@ -9,8 +9,8 @@ import {
 } from '@angular/core';
 import { ColDef, GridReadyEvent, ColGroupDef, GridApi } from 'ag-grid-community';
 import { AgGridAngular } from 'ag-grid-angular';
-import { HighchartsChartComponent } from 'highcharts-angular';
 import { CoFilterBar } from '@app/shared/co-filter-bar/co-filter-bar';
+import { DashboardCards } from '@app/shared/dashboard-cards/dashboard-cards';
 import { FilterBar } from '@app/shared/filter-bar/filter-bar';
 import { ApiService } from '@app/core/service/api.service';
 import { Gblfunction, TAB_ID } from '@app/core/service/gblfunction.service';
@@ -18,7 +18,7 @@ import { Dictionary } from '@app/core/service/dictionary.service';
 
 @Component({
   selector: 'app-org',
-  imports: [AgGridAngular, FilterBar, HighchartsChartComponent, CoFilterBar],
+  imports: [AgGridAngular, FilterBar, DashboardCards, CoFilterBar],
   templateUrl: './org.html',
   styleUrl: './org.css',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -33,6 +33,7 @@ export class Org implements OnDestroy {
   public dictionary = inject(Dictionary);
 
   public rowData = signal<any[]>([]);
+  public loading = signal<boolean>(false);
   public rowCount = signal<number>(0);
   public chatBot = signal<string>('');
   public displayLimit = signal<number>(20);
@@ -369,15 +370,24 @@ export class Org implements OnDestroy {
         this.feature() +
         "');",
     };
+    this.loading.set(true);
     this.api.httpPost('post_view_call', args).subscribe({
       next: (result) => {
+        if (result['status'] !== 'PASS') {
+          this.rowData.set([]);
+          this.gbl.updateTabFilter(this.tabId, 'rowCount', 0);
+          this.loading.set(false);
+          return;
+        }
         this.rowData.set(result['message']);
         this.gbl.updateTabFilter(this.tabId, 'rowCount', result['message'].length);
+        this.loading.set(false);
       },
       error: (error) => {
         this.gbl.showError.set(
           error || error?.error?.message || error?.message || 'Failed to load data',
         );
+        this.loading.set(false);
       },
     });
   }

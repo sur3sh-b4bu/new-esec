@@ -1,0 +1,81 @@
+:host {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  width: 100%;
+  overflow: hidden;
+  background-color: #ffffff;
+}
+
+.split-container {
+  display: flex;
+  flex: 1;
+  min-height: 0;
+  width: 100%;
+}
+
+.pane-left {
+  display: flex;
+  flex-direction: column;
+  width: 35%;
+  min-width: 320px;
+  height: 100%;
+  border-right: 1px solid #d9d9d9;
+}
+
+.pane-left.full-width {
+  width: 100%;
+  border-right: none;
+}
+
+.pane-right {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-width: 0;
+  height: 100%;
+}
+
+.right-toolbar {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 4px 8px;
+  background: #fafafa;
+  border-bottom: 1px solid #d9d9d9;
+  font-size: 12px;
+}
+
+.right-search {
+  width: 120px;
+  height: 20px;
+  padding: 3px 6px;
+  border: 1px solid #ccc;
+  border-radius: 3px;
+  font-size: 12px;
+}
+
+.right-search:focus {
+  outline: none;
+  border-color: #3f8ed7;
+}
+
+.right-breadcrumb {
+  flex: 1;
+  color: #333;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.right-rows {
+  color: #333;
+  font-weight: 500;
+  white-space: nowrap;
+}
+
+.grid-area {
+  flex: 1;
+  min-height: 0;
+  width: 100%;
+}

@@ -4,7 +4,6 @@ import { Gblfunction } from '@app/core/service/gblfunction.service';
 
 @Component({
   selector: 'app-co-filter-bar',
-  standalone: true,
   imports: [CommonModule],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './co-filter-bar.html',

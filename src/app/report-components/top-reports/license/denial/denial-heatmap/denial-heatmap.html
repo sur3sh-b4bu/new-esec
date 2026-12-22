@@ -1,0 +1,26 @@
+<app-filter-bar
+  [showThreshold]="true"
+  [threshold]="threshold()"
+  (thresholdChange)="threshold.set($event)"
+  [showWorkingDays]="true"
+  [workingDays]="workingDays()"
+  (workingDaysToggle)="workingDays.set($event)"
+  [showBreadcrumb]="true"
+  [breadcrumb]="breadcrumb()"
+>
+  <span filter-left class="label-muted">Distinct User - Denial Count - True Denial</span>
+  <span filter-right class="holiday-pill">Holiday</span>
+  <span filter-right class="sort-hint">Click on the Date column to sort</span>
+</app-filter-bar>
+
+<div class="grid-area">
+  <ag-grid-angular
+    class="ag-theme-balham"
+    style="width: 100%; height: 100%;"
+    [loading]="isLoading()"
+    [rowData]="pivotedRows()"
+    [columnDefs]="colDefs()"
+    [rowHeight]="23"
+    (gridReady)="onGridReady($event)"
+  ></ag-grid-angular>
+</div>

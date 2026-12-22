@@ -24,6 +24,7 @@ export class AgentLinux {
   public dictionary = inject(Dictionary);
 
   public rowData: any[] = [];
+  public loading = signal<boolean>(false);
 
   ngOnInit() {
     this.loadInit();
@@ -124,15 +125,18 @@ export class AgentLinux {
   ];
 
   loadInit() {
+    this.loading.set(true);
     let args = {
       sql: "call esms_m.r_license_wksn('" + this.gbl.Email_ID() + "');",
     };
     this.api.httpPost('post_view_call', args).subscribe({
       next: (result) => {
         this.rowData = result['message'];
+        this.loading.set(false);
       },
       error: (error) => {
         console.log(error);
+        this.loading.set(false);
       },
     });
   }

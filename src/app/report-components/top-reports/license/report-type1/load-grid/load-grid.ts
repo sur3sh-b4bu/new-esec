@@ -12,6 +12,7 @@ import {
 import { ColDef, GridReadyEvent, ColGroupDef, GridApi } from 'ag-grid-community';
 import { AgGridAngular } from 'ag-grid-angular';
 import { HighchartsChartComponent } from 'highcharts-angular';
+import { DashboardCards } from '@app/shared/dashboard-cards/dashboard-cards';
 import { FilterBar, FilterToggleGroup } from '@app/shared/filter-bar/filter-bar';
 import { ApiService } from '@app/core/service/api.service';
 import { Gblfunction, TAB_ID } from '@app/core/service/gblfunction.service';
@@ -21,7 +22,7 @@ import { Heatmap } from '@app/report-components/common-reports/heatmap/heatmap';
 
 @Component({
   selector: 'app-load-grid',
-  imports: [AgGridAngular, FilterBar, HighchartsChartComponent, Heatmap],
+  imports: [AgGridAngular, FilterBar, HighchartsChartComponent, Heatmap, DashboardCards],
   templateUrl: './load-grid.html',
   styleUrl: './load-grid.css',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -3150,7 +3151,7 @@ export class LoadGrid implements OnDestroy {
     this.chartSub?.unsubscribe();
     this.chartSub = this.api.httpPost('post_view_call', { sql }).subscribe({
       next: (res: any) => {
-        this.chartData.set(Array.isArray(res?.message) ? res.message : []);
+        this.chartData.set(res.message);
         this.chartLoading.set(false);
       },
       error: () => {
@@ -3432,10 +3433,10 @@ export class LoadGrid implements OnDestroy {
       ]).subscribe({
         next: ([pRes, cRes, pQtyRes, cQtyRes]: any[]) => {
           this.percentileRaw.set({
-            p: Array.isArray(pRes?.message) ? pRes.message : [],
-            c: Array.isArray(cRes?.message) ? cRes.message : [],
-            pQty: Array.isArray(pQtyRes?.message) ? pQtyRes.message : [],
-            cQty: Array.isArray(cQtyRes?.message) ? cQtyRes.message : [],
+            p: pRes.message,
+            c: cRes.message,
+            pQty: pQtyRes.message,
+            cQty: cQtyRes.message,
           });
           this.isLoading.set(false);
         },
@@ -3462,8 +3463,8 @@ export class LoadGrid implements OnDestroy {
         this.api.httpPost('post_view_call', { sql: cSql }),
       ]).subscribe({
         next: ([pRes, cRes]: any[]) => {
-          const parents = Array.isArray(pRes?.message) ? pRes.message : [];
-          const children = Array.isArray(cRes?.message) ? cRes.message : [];
+          const parents = pRes.message;
+          const children = cRes.message;
           const tree: any[] = [];
           for (const p of parents) {
             tree.push({
@@ -3518,7 +3519,7 @@ export class LoadGrid implements OnDestroy {
 
     this.activeSub = this.api.httpPost('post_view_call', args).subscribe({
       next: (result) => {
-        const raw = Array.isArray(result?.message) ? [...new Set(result.message)] : [];
+        const raw = [...new Set(result.message)];
         const rows =
           report === 'License Month'
             ? this.transposeLicenseMonth(raw, this.getMonthList(sDate, eDate))
@@ -3646,19 +3647,19 @@ export class LoadGrid implements OnDestroy {
         set(false, true, true, true, false, true, false);
         break;
       case 'Merge':
-        set(false, true, true, true, true, true, false);
+        set(false, true, false, false, false, false, false);
         break;
       case 'License Month':
-        set(false, false, false, true, true, true, false);
+        set(false, true, false, false, false, false, false);
         break;
       case 'Percentile':
-        set(false, false, false, true, true, true, false);
+        set(false, true, false, false, false, false, false);
         break;
       case 'Usage':
         set(false, false, false, false, false, false, false);
         break;
       case 'Utilization and Hours':
-        set(false, true, false, false, false, false, false);
+        set(false, false, false, false, false, false, false);
         break;
       case 'Checkout User':
       case 'Long Duration':

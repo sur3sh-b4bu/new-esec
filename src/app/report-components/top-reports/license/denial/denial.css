@@ -1,0 +1,38 @@
+:host {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  width: 100%;
+  overflow: hidden;
+  background-color: #ffffff;
+}
+
+.grid-area {
+  flex: 1;
+  min-height: 0;
+  width: 100%;
+}
+
+.submenu-bar {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 8px;
+  background: #fafafa;
+  border-top: 1px solid #d9d9d9;
+}
+
+.submenu-btn {
+  border: none;
+  background: transparent;
+  padding: 4px 10px;
+  font-size: 12px;
+  color: #334155;
+  cursor: pointer;
+  border-radius: 3px;
+}
+
+.submenu-btn.active {
+  background: #0ea5a4;
+  color: #ffffff;
+}

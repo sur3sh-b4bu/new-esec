@@ -15,7 +15,6 @@ import { Dictionary } from '@app/core/service/dictionary.service';
 
 @Component({
   selector: 'app-bundle',
-  standalone: true,
   imports: [AgGridAngular, FilterBar],
   templateUrl: './bundle.html',
   styleUrl: './bundle.css',
@@ -95,7 +94,7 @@ export class Bundle {
 
     this.api.httpPost('post_view_call', args).subscribe({
       next: (res: any) => {
-        const data = Array.isArray(res?.['message']) ? res['message'] : [];
+        const data = res.message;
         this.processData(data, this.orgsInputValue());
         this.loading.set(false);
       },

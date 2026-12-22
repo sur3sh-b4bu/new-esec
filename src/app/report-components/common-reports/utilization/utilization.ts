@@ -22,6 +22,7 @@ export class Utilization {
   public showGrid = signal<boolean>(false);
 
   public rowData = signal<any[]>([]);
+  public loading = signal<boolean>(false);
 
   public plotType = signal<string>('value');
   public readonly plotGroups = computed<FilterToggleGroup[]>(() => [
@@ -118,12 +119,15 @@ export class Utilization {
           ? `call esms_m.${procMap[val]}('${server}','${feature}','${startDate}','${endDate}','${startTime}','${endTime}')`
           : '';
 
+    this.loading.set(true);
     this.api.httpPost('post_view_call', { sql }).subscribe({
       next: (result: any) => {
         this.rowData.set(result?.['message']);
+        this.loading.set(false);
       },
       error: (err) => {
         this.gbl.handleHttpError('Utilization Load', err, false);
+        this.loading.set(false);
       },
     });
   }

@@ -53,8 +53,8 @@ export class DefaultLayout {
       items.forEach((item) => {
         const idx = item.indexOf('_');
         if (idx !== -1) {
-          const menu = item.substring(0, idx).toUpperCase();
-          const subMenu = item.substring(idx + 1).toUpperCase();
+          const menu = item.substring(0, idx).trim().toUpperCase();
+          const subMenu = item.substring(idx + 1).trim().toUpperCase();
           if (!newMap.has(menu)) {
             newMap.set(menu, []);
           }
@@ -164,7 +164,10 @@ export class DefaultLayout {
   getmenu() {
     const newMap = new Map<string, string[]>();
     this.gbl.readMenuJson().forEach((val: any) => {
-      newMap.set(val.RT_M_NAME, [...val.RT_M_LIST.split(', ')]);
+      newMap.set(
+        val.RT_M_NAME.trim().toUpperCase(),
+        val.RT_M_LIST.split(',').map((s: string) => s.trim().toUpperCase()),
+      );
     });
     this.MenuMap.set(newMap);
   }
@@ -224,6 +227,19 @@ export class DefaultLayout {
       {
         MenuName: 'License',
         ListName: [
+          { Name: 'Borrow', Icon: 'assets/images/list-images/sub_borrow.png' },
+          { Name: 'Computer', Icon: 'assets/images/list-images/sub_computer.png' },
+          { Name: 'Debug Data', Icon: 'assets/images/list-images/sub_debug_data.png' },
+          { Name: 'Denial', Icon: 'assets/images/list-images/sub_denial.png' },
+          { Name: 'Department', Icon: 'assets/images/list-images/sub_department.png' },
+          { Name: 'Division', Icon: 'assets/images/list-images/sub_division.png' },
+          { Name: 'Group', Icon: 'assets/images/list-images/sub_group.png' },
+          { Name: 'Group Member', Icon: 'assets/images/list-images/sub_group_member.png' },
+          {
+            Name: 'License and Agent Combined',
+            Icon: 'assets/images/list-images/sub_license_and_agent_combined.png',
+          },
+          { Name: 'My Feature', Icon: 'assets/images/list-images/sub_my_feature.png' },
           { Name: 'Organization', Icon: 'assets/images/list-images/sub_organization.png' },
           {
             Name: 'Organization By Week',
@@ -233,22 +249,9 @@ export class DefaultLayout {
             Name: 'Organization By Year Month',
             Icon: 'assets/images/list-images/sub_organization_by_year_month.png',
           },
-          { Name: 'Division', Icon: 'assets/images/list-images/sub_division.png' },
-          { Name: 'Department', Icon: 'assets/images/list-images/sub_department.png' },
-          { Name: 'Group', Icon: 'assets/images/list-images/sub_group.png' },
-          { Name: 'My Feature', Icon: 'assets/images/list-images/sub_my_feature.png' },
           { Name: 'Report Type 1', Icon: 'assets/images/list-images/sub_report_type_1.png' },
-          { Name: 'Denial', Icon: 'assets/images/list-images/sub_denial.png' },
-          { Name: 'Borrow', Icon: 'assets/images/list-images/sub_borrow.png' },
           { Name: 'Usage', Icon: 'assets/images/list-images/sub_usage.png' },
           { Name: 'User', Icon: 'assets/images/list-images/sub_user.png' },
-          { Name: 'Computer', Icon: 'assets/images/list-images/sub_computer.png' },
-          { Name: 'Group Member', Icon: 'assets/images/list-images/sub_group_member.png' },
-          {
-            Name: 'License and Agent Combined',
-            Icon: 'assets/images/list-images/sub_license_and_agent_combined.png',
-          },
-          { Name: 'Debug Data', Icon: 'assets/images/list-images/sub_debug_data.png' },
           { Name: 'Bundle', Icon: 'assets/images/list-images/sub_debug_data.png' },
         ],
         MenuIcon: 'assets/images/menu-images/license.png',

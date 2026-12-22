@@ -15,7 +15,6 @@ import { Dictionary } from '@app/core/service/dictionary.service';
 
 @Component({
   selector: 'app-long-duration',
-  standalone: true,
   imports: [AgGridAngular, FilterBar],
   templateUrl: './long-duration.html',
   styleUrl: './long-duration.css',
@@ -30,6 +29,7 @@ export class LongDuration {
 
   public gridApi = signal<GridApi | null>(null);
   public rowData = signal<any[]>([]);
+  public loading = signal<boolean>(false);
   public searchText = computed(() => this.tabState().searchText);
   public rowCount = computed(() => this.rowData().length);
 
@@ -64,6 +64,7 @@ export class LongDuration {
   }
 
   initProcess() {
+    this.loading.set(true);
     const args = {
       sql: `call esms_m.r_organization_users_checkout_list_duration('${this.gbl.server()}','${this.gbl.feature()}','${this.gbl.statusStartDate()}','${this.gbl.statusEndDate()}','${this.gbl.longDuration()}')`,
     };
@@ -71,9 +72,11 @@ export class LongDuration {
     this.api.httpPost('post_view_call', args).subscribe({
       next: (result: any) => {
         this.rowData.set(result['message']);
+        this.loading.set(false);
       },
       error: (err) => {
         this.gbl.handleHttpError('Long Duration Load', err, false);
+        this.loading.set(false);
       },
     });
   }

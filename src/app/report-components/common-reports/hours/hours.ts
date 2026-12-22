@@ -21,7 +21,6 @@ import { Dictionary } from '@app/core/service/dictionary.service';
 
 @Component({
   selector: 'app-hours',
-  standalone: true,
   imports: [HighchartsChartComponent, AgGridAngular, FilterBar],
   templateUrl: './hours.html',
   styleUrl: './hours.css',
@@ -50,6 +49,7 @@ export class Hours implements OnDestroy {
   ]);
   public showGrid = signal<boolean>(false);
   public rowData = signal<any[]>([]);
+  public loading = signal<boolean>(false);
   public readonly filteredRows = computed(() => {
     const rows = this.rowData();
     if (this.viewMode() !== 'date' || !this.workingDays()) return rows;
@@ -220,12 +220,15 @@ export class Hours implements OnDestroy {
       ...(extraArgs[scope] ?? []),
       ...common,
     );
+    this.loading.set(true);
     this.api.httpPost('post_view_call', args).subscribe({
       next: (result: any) => {
-        this.rowData.set(Array.isArray(result?.['message']) ? result['message'] : []);
+        this.rowData.set(result.message);
+        this.loading.set(false);
       },
       error: (err) => {
         this.gbl.handleHttpError('Hours Load', err, false);
+        this.loading.set(false);
       },
     });
   }

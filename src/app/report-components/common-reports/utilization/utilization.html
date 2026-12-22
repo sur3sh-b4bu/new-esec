@@ -131,6 +131,7 @@
 
   <div class="grid-panel" [class.is-visible]="showGrid()">
     <ag-grid-angular
+    [loading]="loading()"
       [rowData]="filteredRows()"
       [columnDefs]="colDefs()"
       style="width: 100%; height: 100%"

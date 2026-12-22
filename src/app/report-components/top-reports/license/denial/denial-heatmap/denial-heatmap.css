@@ -1,0 +1,81 @@
+:host {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  width: 100%;
+  overflow: hidden;
+  background-color: #ffffff;
+}
+
+.toolbar {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 5px 8px;
+  background: #fafafa;
+  border-bottom: 1px solid #d9d9d9;
+  font-size: 11px;
+  white-space: nowrap;
+  overflow-x: auto;
+}
+
+.label-muted {
+  color: #334155;
+  font-weight: 500;
+}
+
+.filter-card {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  height: 24px;
+  padding: 0 6px;
+  border: 1px solid #bcc7d3;
+  border-radius: 4px;
+  background: #fff;
+}
+
+.card-label {
+  color: #475569;
+  font-weight: 500;
+}
+
+.th-input {
+  width: 42px;
+  border: none;
+  background: transparent;
+  text-align: center;
+  font-size: 11px;
+  font-weight: 600;
+  outline: none;
+}
+
+.work-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  cursor: pointer;
+}
+
+.breadcrumb {
+  color: #334155;
+}
+
+.holiday-pill {
+  background: #faa0a0;
+  color: #1e293b;
+  padding: 2px 8px;
+  border-radius: 3px;
+  font-weight: 500;
+}
+
+.sort-hint {
+  color: #dc2626;
+  font-weight: 500;
+}
+
+.grid-area {
+  flex: 1;
+  min-height: 0;
+  width: 100%;
+}

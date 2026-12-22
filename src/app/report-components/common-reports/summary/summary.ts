@@ -111,7 +111,7 @@ export class Summary {
       const args = { sql: `call esms_m.${proc}('${server}','${feature}')` };
       this.api.httpPost('post_view_call', args).subscribe({
         next: (res) => {
-          target.set(Array.isArray(res?.['message']) ? res['message'] : []);
+          target.set(res['message']);
         },
         error: (err) => {
           console.error('API failed:', err);

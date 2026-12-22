@@ -21,7 +21,7 @@
   align-items: center;
   justify-content: space-between;
   padding: 0 12px;
-  background-color: #e2e8f0;
+  background-color: transparent;
   border-bottom: 1px solid #cbd5e1;
   flex-shrink: 0;
 }

@@ -1,9 +1,18 @@
-<app-filter-bar></app-filter-bar>
-<ag-grid-angular
-  class="ag-theme-balham"
-  [rowData]="rowData"
-  [columnDefs]="colDefs"
-  (gridReady)="onGridReady($event)"
-  style="width: 100%; height: 100%;"
->
-</ag-grid-angular>
+<app-filter-bar
+  [showSearch]="true"
+  [showRowCount]="true"
+  [rowCount]="filteredRowData().length"
+  [showBreadcrumb]="true"
+  [breadcrumb]="breadcrumb()"
+></app-filter-bar>
+
+<div class="grid-area">
+  <ag-grid-angular
+    class="ag-theme-balham"
+    style="width: 100%; height: 100%;"
+    [loading]="isLoading()"
+    [rowData]="filteredRowData()"
+    [columnDefs]="colDefs()"
+    (gridReady)="onGridReady($event)"
+  ></ag-grid-angular>
+</div>

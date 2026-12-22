@@ -30,6 +30,7 @@ export class AssetInfo {
 
   public gridApi = signal<GridApi | null>(null);
   public rowData = signal<any[]>([]);
+  public loading = signal<boolean>(false);
   public hoursType = signal<'' | 'W'>('W');
   public workingDays = computed(() => (this.tabState().workingDays ? 'N' : 'Y'));
   public readonly filterGroups = computed<FilterToggleGroup[]>(() => [
@@ -348,6 +349,7 @@ export class AssetInfo {
   }
 
   initProcess() {
+    this.loading.set(true);
     const args = {
       sql: `call esms_m.r_organization_utilization_asset_info('${this.gbl.server()}','${this.gbl.statusStartDate()}','${this.gbl.statusEndDate()}','${this.hoursType()}','${this.workingDays()}')`,
     };
@@ -355,9 +357,11 @@ export class AssetInfo {
     this.api.httpPost('post_view_call', args).subscribe({
       next: (result: any) => {
         this.rowData.set(result['message']);
+        this.loading.set(false);
       },
       error: (err) => {
         this.gbl.handleHttpError('Asset Info Load', err, false);
+        this.loading.set(false);
       },
     });
   }

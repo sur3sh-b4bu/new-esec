@@ -16,6 +16,21 @@
   </div>
 
   <div class="usage-body">
+    @if (activeTab() === 'reportAccess') {
+      <div class="sub-tabs">
+        @for (sub of reportAccessTabs; track sub.id) {
+          <button
+            type="button"
+            class="sub-tab-btn"
+            [class.active]="reportAccessTab() === sub.id"
+            (click)="reportAccessTab.set(sub.id)"
+          >
+            {{ sub.label }}
+          </button>
+        }
+      </div>
+    }
+
     @switch (activeTab()) {
 
       @default {
@@ -31,6 +46,7 @@
 
         <div class="grid-area">
           <ag-grid-angular
+    [loading]="loading()"
             class="ag-theme-balham"
             style="width: 100%; height: 100%;"
             [rowData]="filteredRows()"

@@ -13,7 +13,6 @@ import { Gblfunction, TAB_ID } from '@app/core/service/gblfunction.service';
 
 @Component({
   selector: 'app-a-load-components',
-  standalone: true,
   imports: [CommonModule, NgComponentOutlet],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './a-load-components.html',
@@ -42,7 +41,7 @@ export class ALoadComponents {
       const current = this.gbl.currenttab();
       if (current) {
         const key = `${current.MenuName}_${current.subMenuName}`;
-        this.loadComponentClass(key);
+        this.loadComponentClass(REPORT_LOADERS[key] ? key : current.MenuName);
       }
     });
   }
@@ -61,6 +60,11 @@ export class ALoadComponents {
 
   public getComponent(key: string): Type<any> | null {
     return this.loadedComponents().get(key) || null;
+  }
+
+  public getTabKey(tab: { MenuName: string; subMenuName: string }): string {
+    const full = `${tab.MenuName}_${tab.subMenuName}`;
+    return REPORT_LOADERS[full] ? full : tab.MenuName;
   }
 
   private async loadComponentClass(key: string) {
@@ -89,6 +93,18 @@ export const REPORT_LOADERS: Record<string, () => Promise<Type<any>>> = {
     import('@app/report-components/top-reports/license/report-type1/report-type1').then((m) => m.ReportType1),
   License_Computer: () =>
     import('@app/report-components/top-reports/license/computer/computer').then((m) => m.Computer),
+  License_ComputerDetail: () =>
+    import('@app/report-components/top-reports/license/computer/computer-detail/computer-detail').then((m) => m.ComputerDetail),
+  License_Borrow: () =>
+    import('@app/report-components/top-reports/license/borrow/borrow').then((m) => m.LicenseBorrow),
+  License_BorrowDetail: () =>
+    import('@app/report-components/top-reports/license/borrow/borrow-detail/borrow-detail').then((m) => m.BorrowDetail),
+  'License_Debug Data': () =>
+    import('@app/report-components/top-reports/license/debug-data/debug-data').then((m) => m.LicenseDebugData),
+  License_Denial: () =>
+    import('@app/report-components/top-reports/license/denial/denial').then((m) => m.LicenseDenial),
+  License_DenialHeatmap: () =>
+    import('@app/report-components/top-reports/license/denial/denial-heatmap/denial-heatmap').then((m) => m.DenialHeatmap),
   Bentley_Bentley: () => import('@app/report-components/bottom-reports/bentley/bentley').then((m) => m.Bentley),
   LicenseOrganization_Summary: () =>
     import('@app/report-components/common-reports/summary/summary').then((m) => m.Summary),
@@ -124,8 +140,18 @@ export const REPORT_LOADERS: Record<string, () => Promise<Type<any>>> = {
     import('@app/report-components/common-reports/borrow/borrow').then((m) => m.Borrow),
   LicenseOrganization_Division: () =>
     import('@app/report-components/common-reports/division/division').then((m) => m.Division),
+  License_Division: () =>
+    import('@app/report-components/common-reports/division/division').then((m) => m.Division),
   LicenseOrganization_Department: () =>
     import('@app/report-components/common-reports/department/department').then((m) => m.Department),
+  License_Department: () =>
+    import('@app/report-components/common-reports/department/department').then((m) => m.Department),
+  License_Group: () =>
+    import('@app/report-components/common-reports/reservation/reservation').then((m) => m.Reservation),
+  'License_Group Member': () =>
+    import('@app/report-components/top-reports/license/group-member/group-member').then((m) => m.LicenseGroupMember),
+  License_GroupMemberUser: () =>
+    import('@app/report-components/top-reports/license/group-member/group-member-user/group-member-user').then((m) => m.GroupMemberUser),
   LicenseOrganization_Reservation: () =>
     import('@app/report-components/common-reports/reservation/reservation').then((m) => m.Reservation),
   'LicenseOrganization_Asset Info': () =>
