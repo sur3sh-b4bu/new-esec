@@ -6,7 +6,7 @@
           type="button"
           class="tab-btn"
           [class.active]="activeTab() === tab.id"
-          (click)="activeTab.set(tab.id)"
+          (click)="activeTab.set(tab.id); tab.id === 'myReport' && loadMyReport()"
         >
           {{ tab.label }}
         </button>
@@ -16,42 +16,258 @@
   </div>
 
   <div class="usage-body">
-    @if (activeTab() === 'reportAccess') {
-      <div class="sub-tabs">
-        @for (sub of reportAccessTabs; track sub.id) {
-          <button
-            type="button"
-            class="sub-tab-btn"
-            [class.active]="reportAccessTab() === sub.id"
-            (click)="reportAccessTab.set(sub.id)"
-          >
-            {{ sub.label }}
-          </button>
-        }
-      </div>
-    }
-
     @switch (activeTab()) {
-
-      @default {
+      <!-- TAB 1: User Creation -->
+      @case ('userCreation') {
         <app-filter-bar
           [showSearch]="true"
-          [showWorkingDays]="true"
-          [workingDays]="workingDays()"
-          (workingDaysToggle)="workingDays.set($event)"
-          [breadcrumb]="breadcrumb()"
           [showRowCount]="true"
-          [rowCount]="filteredRows().length"
+          [rowCount]="users().length"
         ></app-filter-bar>
-
-        <div class="grid-area">
+        <div class="grid-area user-creation-wrap">
           <ag-grid-angular
-    [loading]="loading()"
             class="ag-theme-balham"
             style="width: 100%; height: 100%;"
-            [rowData]="filteredRows()"
-            [columnDefs]="usageColDefs()"
+            [loading]="loading()"
+            [rowData]="users()"
+            [columnDefs]="userColDefs"
             [quickFilterText]="gbl.activeTabState().searchText"
+          ></ag-grid-angular>
+          <button type="button" class="fab-add" title="Add User">+</button>
+        </div>
+      }
+
+      <!-- TAB 2: Report Access -->
+      @case ('reportAccess') {
+        <div class="sub-tabs">
+          @for (sub of reportAccessTabs; track sub.id) {
+            <button
+              type="button"
+              class="sub-tab-btn"
+              [class.active]="reportAccessTab() === sub.id"
+              (click)="reportAccessTab.set(sub.id)"
+            >
+              {{ sub.label }}
+            </button>
+          }
+        </div>
+
+        @switch (reportAccessTab()) {
+          @case ('menuAccess') {
+            <div class="adm-toolbar">
+              <label class="adm-field">
+                <span>Select Login Id</span>
+                <div class="suggest-wrap">
+                  <input
+                    type="text"
+                    class="adm-input has-clear"
+                    [value]="menuLoginId()"
+                    (focus)="showUserSuggest.set(true)"
+                    (blur)="showUserSuggest.set(false)"
+                    (input)="menuLoginId.set($any($event.target).value); showUserSuggest.set(true)"
+                    (change)="loadUserRights($any($event.target).value)"
+                    placeholder="Login Id..."
+                    autocomplete="off"
+                  />
+                  @if (menuLoginId()) {
+                    <span class="clear-x" (mousedown)="selectLoginUser('')">×</span>
+                  }
+                  @if (showUserSuggest() && filteredUsers().length) {
+                    <div class="suggest-list">
+                      @for (u of filteredUsers(); track u.LOGIN_ID) {
+                        <div class="suggest-item" (mousedown)="selectLoginUser(u.LOGIN_ID)">
+                          {{ u.LOGIN_ID }}
+                        </div>
+                      }
+                    </div>
+                  }
+                </div>
+              </label>
+              <label class="adm-field">
+                <span>Filter Report Name</span>
+                <input
+                  type="text"
+                  class="adm-input"
+                  [value]="menuReportFilter()"
+                  (input)="menuReportFilter.set($any($event.target).value)"
+                  placeholder="Filter..."
+                />
+              </label>
+              <label class="adm-field">
+                <span>Landing Report</span>
+                <div class="suggest-wrap">
+                  <input
+                    type="text"
+                    class="adm-input has-clear"
+                    [value]="landingReport()"
+                    (focus)="showLandingSuggest.set(true)"
+                    (blur)="showLandingSuggest.set(false)"
+                    (input)="landingReport.set($any($event.target).value); showLandingSuggest.set(true)"
+                    placeholder="Select an item"
+                    autocomplete="off"
+                  />
+                  @if (landingReport()) {
+                    <span class="clear-x" (mousedown)="selectLandingReport('')">×</span>
+                  }
+                  @if (showLandingSuggest() && allLandingOptions().length) {
+                    <div class="suggest-list">
+                      @for (opt of allLandingOptions(); track opt) {
+                        <div class="suggest-item" (mousedown)="selectLandingReport(opt)">
+                          {{ opt }}
+                        </div>
+                      }
+                    </div>
+                  }
+                </div>
+              </label>
+            </div>
+            <div class="menu-cards-grid">
+              @for (group of menuGroups(); track group.name) {
+                <div class="menu-card">
+                  <div class="menu-card-header">{{ group.name }}</div>
+                  <div class="menu-card-body">
+                    <label class="menu-check select-all">
+                      <input
+                        type="checkbox"
+                        [checked]="isGroupAllChecked(group.name, group.items)"
+                        (change)="toggleGroupAll(group.name, group.items)"
+                      />
+                      Select All
+                    </label>
+                    @for (item of group.items; track item) {
+                      <label class="menu-check">
+                        <input
+                          type="checkbox"
+                          [checked]="isChecked(group.name, item)"
+                          (change)="toggleRight(group.name, item)"
+                        />
+                        {{ item }}
+                      </label>
+                    }
+                  </div>
+                </div>
+              }
+            </div>
+          }
+
+          @case ('userAccess') {
+            <div class="adm-toolbar">
+              <label class="adm-field">
+                <span>Report Name</span>
+                <input
+                  type="text"
+                  class="adm-input"
+                  [value]="userAccessFilter()"
+                  (input)="userAccessFilter.set($any($event.target).value)"
+                  placeholder="Filter..."
+                />
+              </label>
+              @if (selectedUserAccessReport(); as sel) {
+                <span class="adm-selected">{{ sel.menu }} - {{ sel.sub }}</span>
+              }
+            </div>
+            <div class="split-pane">
+              <div class="report-columns">
+                @for (group of userAccessGroups(); track group.name) {
+                  <div class="report-group">
+                    <div class="report-group-title">{{ group.name.toUpperCase() }}</div>
+                    @for (item of group.items; track item; let i = $index) {
+                      <a
+                        class="report-link"
+                        (click)="selectUserAccessReport(group.name, item)"
+                      >
+                        {{ i + 1 }}. {{ item }}
+                      </a>
+                    }
+                  </div>
+                }
+              </div>
+              <div class="grid-area">
+                <ag-grid-angular
+                  class="ag-theme-balham"
+                  style="width: 100%; height: 100%;"
+                  [loading]="userAccessLoading()"
+                  [rowData]="userAccessRows()"
+                  [columnDefs]="accessUserColDefs"
+                ></ag-grid-angular>
+              </div>
+            </div>
+          }
+
+          @case ('columnAccess') {
+            <div class="adm-toolbar">
+              <label class="adm-field">
+                <span>Column Name</span>
+                <input
+                  type="text"
+                  class="adm-input"
+                  [value]="colAccessFilter()"
+                  (input)="colAccessFilter.set($any($event.target).value)"
+                  placeholder="Filter..."
+                />
+              </label>
+              @if (selectedColumn()) {
+                <span class="adm-selected">COST - {{ selectedColumn() }}</span>
+              }
+            </div>
+            <div class="split-pane">
+              <div class="col-list">
+                <div class="report-group-title">COST</div>
+                @for (col of costColumns(); track col; let i = $index) {
+                  <a class="report-link" (click)="selectColumnAccess(col)">
+                    {{ i + 1 }}. {{ col }}
+                  </a>
+                }
+              </div>
+              <div class="grid-area">
+                <ag-grid-angular
+                  class="ag-theme-balham"
+                  style="width: 100%; height: 100%;"
+                  [loading]="colAccessLoading()"
+                  [rowData]="colAccessRows()"
+                  [columnDefs]="accessUserColDefs"
+                ></ag-grid-angular>
+              </div>
+            </div>
+          }
+        }
+      }
+
+      <!-- TAB 3: My Report -->
+      @case ('myReport') {
+        <div class="sub-tabs">
+          @for (sub of myReportTabs; track sub.id) {
+            <button
+              type="button"
+              class="sub-tab-btn"
+              [class.active]="myReportTab() === sub.id"
+              (click)="loadMyReport(sub.id)"
+            >
+              {{ sub.label }}
+            </button>
+          }
+        </div>
+        <div class="adm-toolbar">
+          <input type="text" class="adm-input" placeholder="Filter..." />
+          <label class="adm-field">
+            <span>Select Login Id :</span>
+            <input
+              type="text"
+              class="adm-input"
+              [value]="myReportLoginId()"
+              (input)="myReportLoginId.set($any($event.target).value)"
+              placeholder="Login Id..."
+            />
+          </label>
+          <span class="adm-rows">Rows : {{ myReportRows().length }}</span>
+        </div>
+        <div class="grid-area">
+          <ag-grid-angular
+            class="ag-theme-balham"
+            style="width: 100%; height: 100%;"
+            [loading]="myReportLoading()"
+            [rowData]="myReportRows()"
+            [columnDefs]="myReportColDefs"
           ></ag-grid-angular>
         </div>
       }

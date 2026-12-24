@@ -1,23 +1,25 @@
 import {
   ChangeDetectionStrategy,
   Component,
-  ElementRef,
   computed,
-  effect,
   inject,
   signal,
-  untracked,
-  viewChild,
 } from '@angular/core';
 import { ColDef, ColGroupDef } from 'ag-grid-community';
 import { AgGridAngular } from 'ag-grid-angular';
 import { ApiService } from '@app/core/service/api.service';
-import { Gblfunction, TAB_ID } from '@app/core/service/gblfunction.service';
+import { Gblfunction } from '@app/core/service/gblfunction.service';
 import { FilterBar } from '@app/shared/filter-bar/filter-bar';
-import { Dictionary } from '@app/core/service/dictionary.service';
 
 export type AccessTab = 'userCreation' | 'reportAccess' | 'myReport';
 export type ReportAccessTab = 'menuAccess' | 'userAccess' | 'columnAccess';
+export type MyReportTab =
+  | 'server'
+  | 'feature'
+  | 'division'
+  | 'department'
+  | 'group'
+  | 'consolidated';
 
 @Component({
   selector: 'app-access-control',
@@ -26,22 +28,9 @@ export type ReportAccessTab = 'menuAccess' | 'userAccess' | 'columnAccess';
   styleUrl: './access-control.css',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
-
 export class AccessControl {
   public api = inject(ApiService);
   public gbl = inject(Gblfunction);
-  public dict = inject(Dictionary);
-  private readonly tabId = inject(TAB_ID, { optional: true }) ?? this.gbl.currenttab()?.Id;
-  private readonly cache = new Map<string, any[]>();
-  private readonly matrixBody = viewChild<ElementRef<HTMLElement>>('matrixBody');
-  private readonly pieContainer = viewChild<ElementRef<HTMLElement>>('pieContainer');
-  private resizeObserver?: ResizeObserver;
-  private pieContainerHeight = signal<number>(0);
-
-  public matrixLeftWidth = signal<number>(455);
-  public isMatrixGridCollapsed = signal<boolean>(false);
-  public userPopupGroup = signal<string | null>(null);
-  public userPopupSearch = signal<string>('');
 
   public readonly mainTabs: { id: AccessTab; label: string }[] = [
     { id: 'userCreation', label: 'User Creation' },
@@ -55,444 +44,320 @@ export class AccessControl {
     { id: 'columnAccess', label: 'Column Access' },
   ];
 
+  public readonly myReportTabs: { id: MyReportTab; label: string }[] = [
+    { id: 'server', label: 'Server' },
+    { id: 'feature', label: 'Feature' },
+    { id: 'division', label: 'Division' },
+    { id: 'department', label: 'Department' },
+    { id: 'group', label: 'Group' },
+    { id: 'consolidated', label: 'Consolidated Software Summary' },
+  ];
+
   public activeTab = signal<AccessTab>('userCreation');
   public reportAccessTab = signal<ReportAccessTab>('menuAccess');
-  public workingDays = signal<boolean>(false);
-  public rowData = signal<any[]>([]);
+  public myReportTab = signal<MyReportTab>('server');
+
+  // --- Shared loading & data signals ---
   public loading = signal<boolean>(false);
+  public users = signal<any[]>([]);
+  public userSearch = signal<string>('');
 
-  private readonly tabInfo = computed(
-    () => this.gbl.tabarr().find((t) => t.Id === this.tabId) ?? this.gbl.currenttab(),
-  );
-  public readonly software = computed(() => this.tabInfo()?.software || this.gbl.software() || '');
-  public readonly server = computed(() => this.tabInfo()?.server || this.gbl.server() || '');
-  public readonly feature = computed(() => this.tabInfo()?.feature || this.gbl.feature() || '');
+  // --- Menu Access ---
+  public menuLoginId = signal<string>('');
+  public showUserSuggest = signal<boolean>(false);
+  public menuReportFilter = signal<string>('');
+  public landingReport = signal<string>('');
+  public showLandingSuggest = signal<boolean>(false);
+  public selectedRights = signal<Set<string>>(new Set());
 
-  public readonly activeTabLabel = computed(
-    () => this.mainTabs.find((t) => t.id === this.activeTab())?.label ?? 'userCreation',
-  );
-
-  public readonly breadcrumb = computed(() =>
-    [
-      `Usage [${this.activeTabLabel()}]`,
-      this.software(),
-      this.server(),
-      this.feature(),
-      `${this.gbl.statusStartDate()} To ${this.gbl.statusEndDate()}`,
-    ]
-      .filter(Boolean)
-      .join(', '),
-  );
-
-  public readonly filteredRows = computed(() => {
-    const rows = this.rowData();
-    if (this.activeTab() === 'userCreation' || !this.workingDays()) return rows;
-    return rows.filter((r) => String(r?.holi ?? r?.holi_date ?? '').toUpperCase() !== 'Y');
+  public readonly allLandingOptions = computed(() => {
+    const q = this.landingReport().trim().toLowerCase();
+    const out: string[] = [];
+    for (const g of this.menuGroups()) {
+      for (const item of g.items) {
+        const val = `${g.name.toUpperCase()} - ${item.toUpperCase()}`;
+        if (!q || val.toLowerCase().includes(q)) {
+          out.push(val);
+        }
+      }
+    }
+    return out.slice(0, 40);
   });
 
-  public readonly usageColDefs = computed<ColDef[]>(() => {
-    return [
-      {
-        headerName: this.dict.HEADER_SERIALNO,
-        valueGetter: 'node.rowIndex + 1',
-        width: 65,
-        pinned: 'left',
-        filter: false,
-      },
-      {
-        field: 'asset_info',
-        headerName: this.dict.HEADER_ASSET_INFO,
-        width: 150,
-        filter: 'agSetColumnFilter',
-      },
-      {
-        groupId: 'user',
-        headerName: this.dict.HEADER_USER,
-        children: [
-          {
-            field: 'user_id',
-            headerName: this.dict.HEADER_USERID,
-            width: 150,
-            filter: 'agNumberColumnFilter',
-          },
-          {
-            field: 'user_name',
-            headerName: this.dict.HEADER_USERNAME,
-            width: 200,
-            filter: 'agSetColumnFilter',
-          },
-          {
-            field: 'region',
-            headerName: this.gbl.settings()?.['LBL_REGION'] || 'Region',
-            width: 150,
-            filter: 'agSetColumnFilter',
-          },
-          {
-            field: 'country',
-            headerName: this.gbl.settings()?.['LBL_COUNTRY'] || 'Country',
-            width: 150,
-            filter: 'agSetColumnFilter',
-          },
-          {
-            field: 'divn',
-            headerName: this.gbl.settings()?.['LBL_DIVISION'] || 'Division',
-            width: 150,
-            filter: 'agSetColumnFilter',
-          },
-          {
-            field: 'dept',
-            headerName: this.gbl.settings()?.['LBL_DEPARTMENT'] || 'Department',
-            width: 150,
-            filter: 'agSetColumnFilter',
-          },
-
-          {
-            field: 'section',
-            headerName: this.gbl.settings()?.['LBL_SECTION'] || 'Section',
-            width: 150,
-            filter: 'agSetColumnFilter',
-          },
-          {
-            field: 'rpt_id',
-            headerName: this.dict.HEADER_REPORTING_ID,
-            width: 150,
-            filter: 'agNumberColumnFilter',
-          },
-          {
-            field: 'city',
-            headerName: this.gbl.settings()?.['LBL_CITY'] || 'City',
-            width: 150,
-            filter: 'agSetColumnFilter',
-          },
-          {
-            field: 'state',
-            headerName: this.gbl.settings()?.['LBL_STATE'] || 'State',
-            width: 150,
-            filter: 'agSetColumnFilter',
-          },
-          {
-            field: 'bldg',
-            headerName: this.gbl.settings()?.['LBL_BUILDING'] || 'Building',
-            width: 150,
-            filter: 'agSetColumnFilter',
-          },
-        ],
-      },
-      {
-        field: 'clus',
-        headerName: this.dict.HEADER_CLUSTER,
-        width: 95,
-        filter: 'agSetColumnFilter',
-      },
-      {
-        headerName: this.dict.HEADER_GROUP,
-        children: [
-          {
-            field: 'g_type',
-            headerName: this.dict.HEADER_GROUPTYPE,
-            width: 90,
-          },
-          {
-            field: 'g_name',
-            headerName: this.dict.HEADER_GROUPNAME,
-            width: 96,
-          },
-        ],
-      },
-      {
-        field: 'ver',
-        headerName: this.dict.HEADER_VERSION,
-        width: 67,
-      },
-      {
-        field: 'lic_type',
-        headerName: this.dict.HEADER_LICENSE_TYPE,
-        width: 90,
-      },
-      {
-        field: 'wksn',
-        headerName: this.dict.HEADER_COMPUTER,
-        width: 101,
-      },
-      ...(this.activeTab() != 'userCreation'
-        ? [
-            {
-              field: 'date',
-              headerName: this.dict.HEADER_DATE,
-              width: 101,
-            },
-            {
-              field: 'holi_date',
-              headerName: this.dict.HEADER_HOLIDAY,
-              width: 101,
-            },
-          ]
-        : []),
-      ...(this.activeTab() == 'myReport'
-        ? [
-            {
-              headerName: this.dict.HEADER_TIME,
-              children: [
-                {
-                  field: 'i_time',
-                  headerName: this.dict.HEADER_IN,
-                  width: 101,
-                },
-                {
-                  field: 'o_time',
-                  headerName: this.dict.HEADER_OUT,
-                  width: 101,
-                },
-              ],
-            },
-            {
-              headerName: this.dict.HEADER_START,
-              children: [
-                {
-                  field: 's_date',
-                  headerName: this.dict.HEADER_DATE,
-                  width: 101,
-                },
-                {
-                  field: 's_time',
-                  headerName: this.dict.HEADER_TIME,
-                  width: 101,
-                },
-              ],
-            },
-            {
-              field: 'qty_u',
-              headerName: this.dict.HEADER_USED,
-              width: 101,
-            },
-            {
-              field: 'qty_b',
-              headerName: this.dict.HEADER_BORROW,
-              width: 101,
-            },
-          ]
-        : []),
-      {
-        headerName: `${this.dict.HEADER_HOURS} - ${this.gbl.usagePerDay()} Hrs`,
-        children: [
-          {
-            field: 'du',
-            headerName: this.dict.HEADER_TOTAL,
-            width: 90,
-            filter: 'agNumberColumnFilter',
-          },
-          {
-            field: 'du_q',
-            headerName: this.dict.HEADER_PERCENTAGE,
-            width: 70,
-            filter: 'agNumberColumnFilter',
-            valueGetter: (params: any) => {
-              const du = params.data?.du;
-              const countDays = params.data?.count_days || 1;
-              const usagePerDay = this.gbl.usagePerDay();
-
-              if (du == null || !countDays || !usagePerDay) {
-                return null;
-              }
-              return (du / (countDays * usagePerDay)) * 100;
-            },
-            valueFormatter: this.gbl.statusPercentFormatter.bind(this.gbl),
-          },
-          {
-            field: 'dw',
-            headerName: this.dict.HEADER_WORK,
-            width: 90,
-            filter: 'agNumberColumnFilter',
-          },
-          {
-            field: 'dw_q',
-            headerName: this.dict.HEADER_PERCENTAGE,
-            width: 70,
-            filter: 'agNumberColumnFilter',
-            valueGetter: (params: any) => {
-              const dw = params.data?.dw;
-              const countDays = params.data?.count_days || 1;
-              const usagePerDay = this.gbl.usagePerDay();
-
-              if (dw == null || !countDays || !usagePerDay) {
-                return null;
-              }
-              return (dw / (countDays * usagePerDay)) * 100;
-            },
-            valueFormatter: this.gbl.statusPercentFormatter.bind(this.gbl),
-          },
-        ],
-      },
-      {
-        headerName: this.dict.HEADER_LICENSE_HOURS,
-        children: [
-          {
-            field: 'du',
-            headerName: this.dict.HEADER_TOTAL,
-            width: 91,
-            filter: 'agNumberColumnFilter',
-          },
-          {
-            field: 'dw',
-            headerName: this.dict.HEADER_WORK,
-            width: 106,
-            filter: 'agNumberColumnFilter',
-          },
-        ],
-      },
-      ...(this.activeTab() === 'userCreation'
-        ? [
-            {
-              headerName: this.dict.HEADER_COUNT,
-              children: [
-                {
-                  field: 'count_days',
-                  headerName: this.dict.HEADER_DAYS,
-                  width: 90,
-                  filter: 'agNumberColumnFilter',
-                },
-                {
-                  field: 'session',
-                  headerName: this.dict.HEADER_SESS_NAME,
-                  width: 76,
-                  filter: 'agNumberColumnFilter',
-                },
-              ],
-            },
-            {
-              field: 'a_date',
-              headerName: this.dict.HEADER_A_DATE,
-              width: 123,
-              filter: 'agSetColumnFilter',
-              comparator: (a: any, b: any) => {
-                if (!a) return -1;
-                if (!b) return 1;
-                return (
-                  this.gbl.gblCustomNewDate(a).getTime() - this.gbl.gblCustomNewDate(b).getTime()
-                );
-              },
-            },
-          ]
-        : []),
-    ];
+  public readonly filteredUsers = computed(() => {
+    const q = this.menuLoginId().trim().toLowerCase();
+    const list = this.users();
+    if (!q) return list.slice(0, 20);
+    return list
+      .filter((u) => String(u?.LOGIN_ID ?? '').toLowerCase().includes(q))
+      .slice(0, 20);
   });
+
+  public readonly menuGroups = computed(() => {
+    const raw: any[] = this.gbl.readMenuJson() || [];
+    const q = this.menuReportFilter().trim().toLowerCase();
+    return raw
+      .map((m) => ({
+        name: String(m.RT_M_NAME || '').trim(),
+        items: String(m.RT_M_LIST || '')
+          .split(',')
+          .map((s) => s.trim())
+          .filter((s) => s && (!q || s.toLowerCase().includes(q))),
+      }))
+      .filter((g) => g.name && g.items.length > 0);
+  });
+
+  // --- User Access ---
+  public userAccessFilter = signal<string>('');
+  public selectedUserAccessReport = signal<{ menu: string; sub: string } | null>(null);
+  public userAccessRows = signal<any[]>([]);
+  public userAccessLoading = signal<boolean>(false);
+
+  public readonly userAccessGroups = computed(() => {
+    const raw: any[] = this.gbl.readMenuJson() || [];
+    const q = this.userAccessFilter().trim().toLowerCase();
+    return raw
+      .map((m) => ({
+        name: String(m.RT_M_NAME || '').trim(),
+        items: String(m.RT_M_LIST || '')
+          .split(',')
+          .map((s) => s.trim())
+          .filter((s) => s && (!q || s.toLowerCase().includes(q))),
+      }))
+      .filter((g) => g.name && g.items.length > 0);
+  });
+
+  // --- Column Access ---
+  public colAccessFilter = signal<string>('');
+  public selectedColumn = signal<string>('');
+  public colAccessRows = signal<any[]>([]);
+  public colAccessLoading = signal<boolean>(false);
+
+  public readonly costColumns = computed(() => {
+    const q = this.colAccessFilter().trim().toLowerCase();
+    const list = ['Total Cost', 'Consumed Cost'];
+    return q ? list.filter((c) => c.toLowerCase().includes(q)) : list;
+  });
+
+  // --- My Report ---
+  public myReportLoginId = signal<string>('');
+  public myReportRows = signal<any[]>([]);
+  public myReportLoading = signal<boolean>(false);
+
+  // --- Column Definitions ---
+  public readonly userColDefs: (ColDef | ColGroupDef)[] = [
+    { headerName: 'S.No', valueGetter: 'node.rowIndex + 1', width: 60, pinned: 'left', filter: false },
+    { field: 'LOGIN_ID', headerName: 'Login Id', width: 240 },
+    {
+      headerName: 'Last Login',
+      children: [
+        { field: 'LAST_LOGIN_DATE', headerName: 'Date', width: 120, comparator: this.gbl.dateComparator },
+        { field: 'LAST_LOGIN_TIME', headerName: 'Time', width: 100 },
+      ],
+    },
+  ];
+
+  public readonly accessUserColDefs: ColDef[] = [
+    { headerName: 'S.No', valueGetter: 'node.rowIndex + 1', width: 60, filter: false },
+    { field: 'user_id', headerName: 'Login Id', width: 180 },
+    { field: 'user_name', headerName: 'User Name', width: 180 },
+    { field: 'divn', headerName: 'Division', width: 140 },
+    { field: 'dept', headerName: 'Department', width: 140 },
+  ];
+
+  public readonly myReportColDefs: ColDef[] = [
+    { headerName: 'S.No', valueGetter: 'node.rowIndex + 1', width: 60, filter: false },
+    { field: 'sw', headerName: 'Software', width: 150 },
+    { field: 'server', headerName: 'Server', width: 200 },
+    { field: 'location', headerName: 'Location', width: 120 },
+    {
+      headerName: 'Select',
+      width: 80,
+      checkboxSelection: true,
+      headerCheckboxSelection: true,
+      filter: false,
+    },
+  ];
 
   constructor() {
-    effect(() => {
-      const tab = this.activeTab();
-      const server = this.gbl.esc(this.server());
-      const feature = this.gbl.esc(this.feature());
-      const start = this.gbl.esc(this.gbl.statusStartDate());
-      const end = this.gbl.esc(this.gbl.statusEndDate());
-      const isWorking = tab === 'userCreation' ? (this.workingDays() ? 'N' : 'Y') : '';
+    this.loadUsers();
+  }
 
-      untracked(() => this.loadUsageTab(tab, server, feature, start, end, isWorking));
+  public loadUsers() {
+    this.loading.set(true);
+    const sql = 'SELECT RT_A_ID AS LOGIN_ID, DATE_FORMAT(RT_A_LAST_LOGIN, "%d-%b-%Y") AS LAST_LOGIN_DATE, TIME(RT_A_LAST_LOGIN) AS LAST_LOGIN_TIME FROM esms.cltx_user_rt_a ORDER BY RT_A_ID;';
+    this.api.httpPost('post_view_query', { sql }).subscribe({
+      next: (res: any) => {
+        if (res['status'] === 'PASS') {
+          this.users.set(res.message);
+        } else {
+          this.users.set([]);
+        }
+        this.loading.set(false);
+      },
+      error: (err: any) => {
+        console.error('Failed to load users:', err);
+        this.users.set([]);
+        this.loading.set(false);
+      },
     });
-
-    effect(() => {
-      const el = this.pieContainer()?.nativeElement;
-      if (!el || typeof ResizeObserver === 'undefined') return;
-      this.resizeObserver?.disconnect();
-      this.resizeObserver = new ResizeObserver(() => {
-        if (el.clientHeight > 0) this.pieContainerHeight.set(el.clientHeight);
-      });
-      this.resizeObserver.observe(el);
-    });
   }
 
-  ngOnDestroy() {
-    this.resizeObserver?.disconnect();
+  public selectLandingReport(val: string) {
+    this.landingReport.set(val);
+    this.showLandingSuggest.set(false);
   }
 
-  toggleMatrixGrid() {
-    this.isMatrixGridCollapsed.update((v) => !v);
+  public selectLoginUser(loginId: string) {
+    this.showUserSuggest.set(false);
+    this.loadUserRights(loginId);
   }
 
-  onUserCellClicked(params: any) {
-    const groupName = params?.data?.name;
-    if (!groupName) return;
-    this.userPopupSearch.set('');
-    this.userPopupGroup.set(groupName);
-  }
-
-  closeUserPopup() {
-    this.userPopupGroup.set(null);
-    this.userPopupSearch.set('');
-  }
-
-  public readonly userPopupRows = computed(() => {
-    const target = this.userPopupGroup();
-    if (!target) return [];
-    return this.rowData().filter(
-      (r) => (String(r?.division ?? '').trim() || 'Not Available').toUpperCase() === target.toUpperCase(),
-    );
-  });
-
-  startResize(event: MouseEvent) {
-    event.preventDefault();
-    const container = this.matrixBody()?.nativeElement;
-    if (!container) return;
-    const startX = event.clientX;
-    const startWidth = this.isMatrixGridCollapsed() ? 0 : this.matrixLeftWidth();
-    const maxWidth = Math.max(240, container.clientWidth - 280);
-
-    const onMove = (e: MouseEvent) => {
-      const next = Math.min(maxWidth, Math.max(220, startWidth + (e.clientX - startX)));
-      this.isMatrixGridCollapsed.set(false);
-      this.matrixLeftWidth.set(next);
-    };
-    const onUp = () => {
-      window.removeEventListener('mousemove', onMove);
-      window.removeEventListener('mouseup', onUp);
-    };
-    window.addEventListener('mousemove', onMove);
-    window.addEventListener('mouseup', onUp);
-  }
-
-  private getUsageSql(
-    tab: AccessTab,
-    server: string,
-    feature: string,
-    start: string,
-    end: string,
-    isWorking: string,
-  ): string {
-    if (tab === 'reportAccess') {
-      return `call esms_m.r_organization_usage_1('${server}','${feature}','${start}','${end}')`;
-    }
-    if (tab === 'myReport') {
-      return `call esms_m.r_organization_usage_2('${server}','${feature}','${start}','${end}')`;
-    }
-    return `call esms_m.r_organization_usage('${server}','${feature}','${start}','${end}','${isWorking}')`;
-  }
-
-  private loadUsageTab(
-    tab: AccessTab,
-    server: string,
-    feature: string,
-    start: string,
-    end: string,
-    isWorking: string,
-  ) {
-    const sql = this.getUsageSql(tab, server, feature, start, end, isWorking);
-    const cached = this.cache.get(sql);
-    if (cached) {
-      this.rowData.set(cached);
+  public loadUserRights(loginId: string) {
+    const id = loginId.trim();
+    this.menuLoginId.set(id);
+    if (!id) {
+      this.selectedRights.set(new Set());
+      this.landingReport.set('');
       return;
     }
 
-    this.loading.set(true);
+    const rightsSql = `SELECT RT_A_LIST FROM esms.cltx_user_rt_a WHERE RT_A_ID='${this.gbl.esc(id)}'`;
+    this.api.httpPost('post_view_query', { sql: rightsSql }).subscribe({
+      next: (res: any) => {
+        const set = new Set<string>();
+        if (res['status'] === 'PASS' && res.message?.[0]?.RT_A_LIST) {
+          String(res.message[0].RT_A_LIST)
+            .split(',')
+            .map((s) => s.trim().toUpperCase())
+            .filter(Boolean)
+            .forEach((k) => set.add(k));
+        }
+        this.selectedRights.set(set);
+      },
+      error: (err: any) => {
+        console.error('Failed to load user rights:', err);
+        this.selectedRights.set(new Set());
+      },
+    });
+
+    const prefSql = `call esms_m.a_user_pref_load('${this.gbl.esc(id)}');`;
+    this.api.httpPost('post_view_call', { sql: prefSql }).subscribe({
+      next: (res: any) => {
+        if (res['status'] === 'PASS' && res.message?.[0]?.pref) {
+          try {
+            const pref = JSON.parse(res.message[0].pref);
+            this.landingReport.set(pref?.[0]?.landing_page || '');
+          } catch {
+            this.landingReport.set('');
+          }
+        } else {
+          this.landingReport.set('');
+        }
+      },
+      error: () => this.landingReport.set(''),
+    });
+  }
+
+  private saveUserRights() {
+    const id = this.menuLoginId().trim();
+    if (!id) return;
+    const list = Array.from(this.selectedRights()).join(',');
+    const sql = `call esms.R_A_CLTX_USER_RT_A_INSERT('${this.gbl.esc(id)}', '${this.gbl.esc(list)}');`;
+    this.api.httpPost('post_insert_update', { sql }).subscribe({
+      error: (err: any) => console.error('Failed to save user rights:', err),
+    });
+  }
+
+  public isChecked(menu: string, item: string): boolean {
+    return this.selectedRights().has(`${menu}_${item}`.trim().toUpperCase());
+  }
+
+  public toggleRight(menu: string, item: string) {
+    const key = `${menu}_${item}`.trim().toUpperCase();
+    this.selectedRights.update((prev) => {
+      const next = new Set(prev);
+      next.has(key) ? next.delete(key) : next.add(key);
+      return next;
+    });
+    this.saveUserRights();
+  }
+
+  public isGroupAllChecked(menu: string, items: string[]): boolean {
+    return items.length > 0 && items.every((i) => this.isChecked(menu, i));
+  }
+
+  public toggleGroupAll(menu: string, items: string[]) {
+    const allChecked = this.isGroupAllChecked(menu, items);
+    this.selectedRights.update((prev) => {
+      const next = new Set(prev);
+      items.forEach((i) => {
+        const key = `${menu}_${i}`.trim().toUpperCase();
+        allChecked ? next.delete(key) : next.add(key);
+      });
+      return next;
+    });
+    this.saveUserRights();
+  }
+
+  public selectUserAccessReport(menu: string, sub: string) {
+    this.selectedUserAccessReport.set({ menu, sub });
+    this.userAccessLoading.set(true);
+    const sql = `call esms_m.a_aa_report_access_list('%${this.gbl.esc(menu)}_${this.gbl.esc(sub)}%')`;
     this.api.httpPost('post_view_call', { sql }).subscribe({
       next: (res: any) => {
-        const rows = res.message;
-        this.cache.set(sql, rows);
-        this.rowData.set(rows);
-        this.loading.set(false);
+        this.userAccessRows.set(res['status'] === 'PASS' ? res.message : []);
+        this.userAccessLoading.set(false);
       },
-      error: (err) => {
-        console.error('API failed:', err);
-        this.rowData.set([]);
-        this.loading.set(false);
+      error: (err: any) => {
+        console.error('Failed to load report access users:', err);
+        this.userAccessRows.set([]);
+        this.userAccessLoading.set(false);
+      },
+    });
+  }
+
+  public loadMyReport(tab: MyReportTab = this.myReportTab()) {
+    this.myReportTab.set(tab);
+    this.myReportLoading.set(true);
+    this.myReportRows.set([]);
+
+    const procMap: Record<MyReportTab, string> = {
+      server: 'call esms_m.a_my_report_server();',
+      feature: 'call esms_m.a_my_report_feature();',
+      division: 'call esms_m.a_my_report_divn();',
+      department: 'call esms_m.a_my_report_dept();',
+      group: 'call esms_m.a_my_report_group();',
+      consolidated: 'call esms_d.r_my_report_software_summary_list();',
+    };
+
+    const sql = procMap[tab];
+    this.api.httpPost('post_view_call', { sql }).subscribe({
+      next: (res: any) => {
+        this.myReportRows.set(res['status'] === 'PASS' ? res.message : []);
+        this.myReportLoading.set(false);
+      },
+      error: (err: any) => {
+        console.error('Failed to load my report:', err);
+        this.myReportRows.set([]);
+        this.myReportLoading.set(false);
+      },
+    });
+  }
+
+  public selectColumnAccess(colName: string) {
+    this.selectedColumn.set(colName);
+    this.colAccessLoading.set(true);
+    const sql = `call esms_m.a_aa_col_list('${this.gbl.esc(colName)}')`;
+    this.api.httpPost('post_view_call', { sql }).subscribe({
+      next: (res: any) => {
+        this.colAccessRows.set(res['status'] === 'PASS' ? res.message : []);
+        this.colAccessLoading.set(false);
+      },
+      error: (err: any) => {
+        console.error('Failed to load column access users:', err);
+        this.colAccessRows.set([]);
+        this.colAccessLoading.set(false);
       },
     });
   }
