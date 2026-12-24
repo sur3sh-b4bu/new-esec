@@ -2,6 +2,15 @@
   <!-- Professional background layer -->
   <div class="bg-pattern-layer"></div>
 
+  <button
+    type="button"
+    class="theme-toggle-btn login-theme-btn"
+    [title]="gbl.darkMode() ? 'Switch to Light Mode' : 'Switch to Dark Mode'"
+    (click)="gbl.toggleDarkMode()"
+  >
+    {{ gbl.darkMode() ? '☀️ Light' : '🌙 Dark' }}
+  </button>
+
   <!-- Master Login Container -->
   <div class="login-card">
     <!-- Left Showcase Panel (Enterprise Brand, Value & Trust) -->

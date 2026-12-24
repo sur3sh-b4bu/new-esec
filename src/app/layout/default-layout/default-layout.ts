@@ -20,6 +20,7 @@ export class DefaultLayout {
 
   public MenuMap = signal<Map<string, string[]>>(new Map());
   public MenuMapDB = signal<Map<string, string[]>>(new Map());
+  public expandedMenu = signal<string>('');
   public loadData = signal<
     { MenuName: string; ListName: { Name: string; Icon: string }[]; MenuIcon: string }[]
   >([]);
@@ -119,8 +120,20 @@ export class DefaultLayout {
           }))
         : [],
     );
-    this.showPanel.set(true);
-    this.panelTop.set((event.currentTarget as HTMLElement).offsetTop);
+
+    if (!this.gbl.isExpand()) {
+      this.showPanel.set(false);
+      this.expandedMenu.update((prev) => (prev === menu ? '' : menu));
+    } else {
+      this.showPanel.set(true);
+      this.panelTop.set((event.currentTarget as HTMLElement).offsetTop);
+    }
+  }
+
+  public isSubMenuAllowed(menuName: string, subName: string): boolean {
+    const m = menuName.toUpperCase().trim();
+    const s = subName.toUpperCase().trim();
+    return Boolean(this.MenuMap().get(m)?.includes(s) && this.MenuMapDB().get(m)?.includes(s));
   }
 
   SelectBottomMenu(menu: string, icon: string) {

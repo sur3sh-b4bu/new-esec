@@ -113,6 +113,26 @@ export class Gblfunction {
   public isExpand = signal<boolean>(true);
 
   public showError = signal<string>('');
+  public darkMode = signal<boolean>(
+    typeof localStorage !== 'undefined' && localStorage.getItem('theme') === 'dark',
+  );
+
+  constructor() {
+    if (typeof document !== 'undefined' && this.darkMode()) {
+      document.body.classList.add('dark-mode');
+    }
+  }
+
+  public toggleDarkMode() {
+    const next = !this.darkMode();
+    this.darkMode.set(next);
+    if (typeof document !== 'undefined') {
+      document.body.classList.toggle('dark-mode', next);
+    }
+    if (typeof localStorage !== 'undefined') {
+      localStorage.setItem('theme', next ? 'dark' : 'light');
+    }
+  }
 
   public tabStates = signal<Map<number | string, TabFilterService>>(new Map());
   public subTabByTab = signal<Map<number, string>>(new Map());

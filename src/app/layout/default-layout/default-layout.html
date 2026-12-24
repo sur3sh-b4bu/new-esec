@@ -2,7 +2,7 @@
   <div
     class="expand"
     (click)="gbl.isExpand.set(!gbl.isExpand())"
-    [style.left.px]="gbl.isExpand() ? '37' : '174'"
+    [style.left.px]="gbl.isExpand() ? '39' : '201'"
   >
     <img [src]="'assets/images/expand-arrow.png'" alt="Expand" class="menu-icon" />
   </div>
@@ -28,16 +28,25 @@
       <img [src]="'assets/images/company_logo.png'" alt="" />
       <div class="header-title"><h1>ESEC - License Monitoring System</h1></div>
     </div>
+    <button
+      type="button"
+      class="theme-toggle-btn"
+      [title]="gbl.darkMode() ? 'Switch to Light Mode' : 'Switch to Dark Mode'"
+      (click)="gbl.toggleDarkMode()"
+    >
+      {{ gbl.darkMode() ? '☀️ Light' : '🌙 Dark' }}
+    </button>
     <div class="header-user" (click)="gbl.showHeaderContext.set(!gbl.showHeaderContext())">
       <h1>{{ gbl.Email_ID() }}</h1>
     </div>
   </div>
   <div class="main-content">
-    <div class="sidemenu" [style.width.px]="gbl.isExpand() ? '50' : '190'">
+    <div class="sidemenu" [class.collapsed]="gbl.isExpand()" [style.width.px]="gbl.isExpand() ? '50' : '212'">
       @for (val of loadData(); track $index) {
         @if (MenuMap().has(val.MenuName.toUpperCase().trim()) && MenuMapDB().has(val.MenuName.toUpperCase().trim())) {
           <div
             class="sidemenu-val"
+            [class.expanded]="expandedMenu() === val.MenuName && !gbl.isExpand()"
             (click)="SelectMenu($event, val.MenuName)"
             [title]="val.MenuName"
           >
@@ -45,7 +54,39 @@
               <img [src]="val.MenuIcon" alt="{{ val.MenuName }}" class="menu-icon" />
             </div>
             <span class="menu-text">{{ val.MenuName }}</span>
+            @if (!gbl.isExpand()) {
+              <svg
+                class="menu-chevron"
+                [class.open]="expandedMenu() === val.MenuName"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              >
+                <polyline points="6 9 12 15 18 9" />
+              </svg>
+            }
           </div>
+          @if (!gbl.isExpand() && expandedMenu() === val.MenuName) {
+            <div class="accordion-list">
+              @for (sub of val.ListName; track sub.Name; let j = $index) {
+                @if (isSubMenuAllowed(val.MenuName, sub.Name)) {
+                  <div
+                    class="accordion-item"
+                    [class.active]="
+                      gbl.currenttab()?.MenuName === val.MenuName &&
+                      gbl.currenttab()?.subMenuName === sub.Name
+                    "
+                    (click)="selectedList(sub.Name, j)"
+                  >
+                    <span class="accordion-label">{{ sub.Name }}</span>
+                  </div>
+                }
+              }
+            </div>
+          }
         }
       }
       <div class="sidemenu-divider"></div>
